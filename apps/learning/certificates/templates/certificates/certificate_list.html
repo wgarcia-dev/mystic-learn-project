@@ -1,0 +1,36 @@
+{% extends "layouts/base_courses.html" %}
+
+{% load static %}
+
+{% block title_pag %}Certificados | Mystic Learn{% endblock title_pag %}
+{% block styles %}
+    <link rel="icon"
+          href="{% static 'certificates/assets/images/favicon-certification-list.png' %}" />
+{% endblock styles %}
+{% block app_content %}
+    <section class="learn-shell learn-content campus-records">
+        <header class="campus-dashboard-title">
+            <div class="workspace-heading">
+                <h1>Mis certificados</h1>
+                <p>Consulta los certificados de los cursos que completaste.</p>
+            </div>
+            <p>{{ paginator.count }} certificado{{ paginator.count|pluralize }}</p>
+        </header>
+        <div class="campus-record-list">
+            {% for cert in certificates %}
+                <a href="{{ cert.get_absolute_url }}" class="campus-record">
+                    <span class="campus-record__mark">
+                        {% include "components/icon.html" with name="success" decorative=True icon_class="campus-nav-icon" only %}
+                    </span>
+                    <div><h2>{{ cert.course_title }}</h2><p>{{ cert.code }}</p></div>
+                    <span class="campus-record__action">Ver certificado</span>
+                </a>
+            {% empty %}
+                {% url 'courses:course_list' as catalog_url %}
+                {% include "components/empty_state.html" with title="Todavía no tienes certificados" message="Aquí podrás consultar el certificado cuando completes un curso." cta_url=catalog_url cta_label="Explorar cursos" %}
+            {% endfor %}
+        </div>
+        {% include "components/pagination.html" with page_obj=page_obj page_param="page" %}
+        <a href="{% url 'courses:course_list' %}" class="learn-button">Volver al catálogo</a>
+    </section>
+{% endblock app_content %}

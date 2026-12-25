@@ -1,0 +1,11 @@
+Hola {{ user.get_full_name|default:user.username }},
+
+Gracias por registrarte en Mystic Learn. Para activar tu cuenta y comenzar tu partida, confirma tu dirección de correo haciendo clic en el siguiente enlace:
+
+{{ protocol }}://{{ domain }}{% url 'custom_auth:verify_email' uidb64=uid token=token %}
+
+Si el botón no funciona, copia y pega la URL completa en tu navegador.
+
+Si no creaste esta cuenta, ignora este correo.
+
+- Mystic Learn - 1UP

@@ -1,0 +1,172 @@
+.learning-home {
+  --landing-line: #334745;
+  --landing-panel: #172526;
+  --landing-space: clamp(2.75rem, 6vw, 6rem);
+}
+
+.learning-home .landing { background: #111a1e; }
+.landing [id] { scroll-margin-top: 5.5rem; }
+.learning-home .site-nav__links a:hover { background: var(--learn-hover); }
+.landing-icon { width: 1rem; height: 1rem; flex: none; }
+
+.landing-hero {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.75rem, 4vw, 4.5rem);
+  padding-block: clamp(2.5rem, 5vw, 5rem);
+}
+.landing-hero h1 {
+  font-size: clamp(2.65rem, 5.35vw, 5.3rem);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.landing-hero h1 span {
+  display: block;
+  margin-block-start: 0.35rem;
+  color: var(--campus-lime);
+  font: 600 0.88em / 1.07 "Caveat", cursive;
+  letter-spacing: normal;
+}
+.landing-hero p {
+  max-width: 37ch;
+  margin-block: 1.25rem 1.6rem;
+  font-size: clamp(1rem, 1.5vw, 1.175rem);
+  color: var(--learn-muted);
+  line-height: 1.6;
+}
+.landing-hero__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 3;
+  border-radius: 1rem;
+  object-fit: cover;
+  object-position: 65% 50%;
+  background: var(--landing-panel);
+}
+
+.landing-band { border-block: 1px solid var(--landing-line); background: var(--landing-panel); }
+.landing-section { padding-block: var(--landing-space); }
+.landing-section h2 {
+  font-size: clamp(1.9rem, 3.6vw, 3.45rem);
+  font-weight: 720;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.landing-section h3 { font-size: 1.1rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.landing-section p { color: var(--learn-muted); line-height: 1.55; overflow-wrap: anywhere; }
+.landing-section header p { margin-block-start: 0.75rem; max-width: 43ch; }
+.landing-section__header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-block-end: 1.5rem;
+}
+.landing-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--campus-lime);
+  font-weight: 650;
+  text-underline-offset: 0.25em;
+}
+.landing-text-link:hover { text-decoration: underline; }
+.landing-course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.landing-course {
+  display: grid;
+  height: 100%;
+  grid-template-rows: auto 1fr;
+  border-radius: 0.875rem;
+  border: 1px solid #435752;
+  overflow: hidden;
+  background: #131e22;
+}
+.landing-course:hover { border-color: var(--campus-aqua); }
+.landing-course__cover { display: grid; place-items: center; position: relative; aspect-ratio: 2 / 1; background: #233938; }
+.landing-course__cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.landing-course__cover svg { width: 2.5rem; height: 2.5rem; color: var(--campus-aqua); }
+.landing-course__body { padding: 1rem; }
+.landing-course__body h3 { margin-block: 0.35rem; }
+.landing-course__body p { font-size: 0.875rem; }
+.landing-course__body p:first-child { color: var(--campus-aqua); font-weight: 600; }
+.landing-course-empty { grid-column: 1 / -1; color: var(--learn-muted); padding-block: 1.25rem; }
+
+.landing-split { display: grid; align-items: start; gap: clamp(1.5rem, 4vw, 4rem); }
+.landing-steps li, .landing-features li, .landing-team__members li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-block-start: 1px solid var(--landing-line);
+}
+.landing-steps li span { color: var(--campus-lime); font: 500 0.875rem var(--font-roboto-mono, monospace); }
+.landing-projects { background: #1b302d; }
+.landing-projects__note { padding: clamp(1.25rem, 4vw, 3rem); border-radius: 0.875rem; background: #132322; }
+.landing-projects__note svg { width: 3rem; height: 3rem; color: var(--campus-lime); margin-block-end: 1rem; }
+.landing-projects__note p, .landing-features p { margin-block-start: 0.3rem; }
+.landing-projects .landing-text-link { margin-block-start: 0.75rem; }
+.landing-features svg { width: 1.5rem; height: 1.5rem; color: var(--campus-aqua); }
+.landing-team { border-block-start: 1px solid var(--landing-line); }
+.landing-team__members { display: grid; gap: 0 1.25rem; }
+.landing-team__members img { flex: none; width: 3.5rem; height: 3.5rem; object-fit: cover; border-radius: 0.625rem; }
+.landing-questions details { border-block-start: 1px solid var(--landing-line); }
+.landing-questions details:last-child { border-block-end: 1px solid var(--landing-line); }
+.landing-questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+  padding: 0.85rem;
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+.landing-questions summary::-webkit-details-marker { display: none; }
+.landing-questions summary::after {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid var(--campus-lime);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.landing-questions details[open] summary::after { transform: rotate(225deg); }
+.landing-questions details[open], .landing-questions summary:hover { background: #20342f; }
+.landing-questions details p { padding: 0 0.85rem 1rem; }
+.landing-end__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border-radius: 1rem;
+  background: #203731;
+}
+.landing-end h2 { max-width: 21ch; }
+
+@media (min-width: 47rem) {
+  .landing-hero { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+  .landing-hero__art { aspect-ratio: 5 / 4; }
+}
+@media (min-width: 57rem) {
+  .landing-split { grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); }
+  .landing-team__members { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-hero__art { animation: landing-art-in 480ms var(--learn-feedback-ease) both; }
+  .landing-questions summary::after { transition: transform 150ms var(--learn-feedback-ease); }
+}
+@keyframes landing-art-in {
+  from { opacity: 0.65; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}

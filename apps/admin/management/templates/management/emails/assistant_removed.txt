@@ -1,0 +1,3 @@
+Hola {{ instructor_name }},
+
+{{ assistant_name }} dejó de estar asignado a estos cursos: {{ course_titles|join:", " }}.

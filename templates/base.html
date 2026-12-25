@@ -1,0 +1,54 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>
+            {% block title_pag %}
+            {% endblock title_pag %}
+        </title>
+        {% comment %} JavaScript config {% endcomment %}
+        {% block js_libraries %}
+        {% endblock js_libraries %}
+        <script src="{% static 'js/scroll-restoration.js' %}" defer></script>
+        {% block scripts %}
+        {% endblock scripts %}
+        {% comment %} Css config {% endcomment %}
+        <link rel="stylesheet" href="{% static 'css/output.css' %}" />
+        <link rel="stylesheet" href="{% static 'css/learning-ui.css' %}?v=campus" />
+        {% block interface_styles %}{% endblock interface_styles %}
+        {% block styles %}
+        {% endblock styles %}
+        <link rel="stylesheet" href="{% static 'css/campus.css' %}?v=layout" />
+        <link rel="stylesheet" href="{% static 'css/alerts.css' %}" />
+        <link rel="stylesheet" href="{% static 'css/academy.css' %}" />
+        {% comment %} Extra config {% endcomment %}
+        <link rel="icon" href="{% static 'core/assets/images/index/favicon-index.png' %}" />
+        {% block favicon %}
+        {% endblock favicon %}
+        {% block seo %}
+        {% endblock seo %}
+    </head>
+    <body{% block body_attributes %}{% endblock body_attributes %}>
+        <div class="sr-only" data-alert-announcer="status" role="status" aria-atomic="true"></div>
+        <div class="sr-only" data-alert-announcer="error" role="alert" aria-atomic="true"></div>
+        <a href="#main-content"
+           class="sr-only focus:absolute focus:left-4 focus:top-4 focus:z-100 focus:rounded focus:bg-void-950 focus:px-4 focus:py-3 focus:text-neon-400 focus:not-sr-only">
+            Saltar al contenido principal
+        </a>
+        {% block content %}
+        {% endblock content %}
+        <dialog data-image-dialog class="image-dialog" aria-labelledby="image-dialog-title">
+            <header class="image-dialog__header">
+                <h2 id="image-dialog-title">Vista previa de la imagen</h2>
+                <button type="button"
+                        class="learn-button"
+                        data-image-dialog-close
+                        aria-label="Cerrar vista ampliada">Cerrar</button>
+            </header>
+            <img data-image-dialog-preview alt="" />
+        </dialog>
+    </body>
+</html>

@@ -1,0 +1,15 @@
+Hola {{ name }},
+
+Te damos la bienvenida a Mystic Learn. Nuestro equipo ha preparado tu cuenta.
+
+Nombre de usuario: {{ username }}
+Rol asignado: {{ role }}
+
+{% if has_initial_password %}Puedes iniciar sesión con la contraseña que la administración te entregó por un canal seguro.
+
+Si deseas cambiarla, utiliza este enlace personal:
+{% else %}Establece tu contraseña con este enlace personal:
+{% endif %}
+{{ action_url }}
+
+No compartas este enlace. ¡Nos alegra acompañarte en esta nueva etapa!

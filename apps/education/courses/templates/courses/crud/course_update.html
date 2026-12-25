@@ -1,0 +1,45 @@
+{% extends "layouts/base_crud.html" %}
+
+{% load static %}
+
+{% block title_pag %}Editar {{ course.title }} | Mystic Learn{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon"
+          href="{% static 'courses/assets/images/crud/favicon-update-course.png' %}" />
+{% endblock favicon %}
+{% block crud_eyebrow %}Edit cartridge{% endblock crud_eyebrow %}
+{% block crud_title %}Editar <span class="text-cyber-400 glow-cyan">{{ course.title }}</span>{% endblock crud_title %}
+{% block crud_body %}
+    <div class="card-arcade card-arcade-no-hover pixel-corners p-6 sm:p-10">
+        <form method="post"
+              enctype="multipart/form-data"
+              id="course-form"
+              class="crud-form campus-course-editor">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="campus-field campus-field--{{ field.name }}">
+                    {% if field.name == "image" %}
+                        {% if course.image %}
+                            {% include "components/upload_dropzone.html" with field=field label="Portada del curso" preview_image=course.image.url alt_text=course.title %}
+                        {% else %}
+                            {% include "components/upload_dropzone.html" with field=field label="Portada del curso" alt_text=course.title %}
+                        {% endif %}
+                    {% else %}
+                        {{ field.errors }}
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.help_text %}<p class="helptext">{{ field.help_text }}</p>{% endif %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <div class="campus-editor-actions flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <a href="{{ cancel_url }}" class="btn-ghost pixel-corners-sm text-sm">Cancelar</a>
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <a href="{{ course.get_delete_url }}"
+                       class="btn-danger pixel-corners">Eliminar</a>
+                    <button type="submit" class="btn-arcade pixel-corners">Guardar cambios</button>
+                </div>
+            </div>
+        </form>
+    </div>
+{% endblock crud_body %}

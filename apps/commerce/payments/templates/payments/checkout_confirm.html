@@ -1,0 +1,29 @@
+{% extends "layouts/base_courses.html" %}
+
+{% load static %}
+
+{% block title_pag %}Confirmar compra | Mystic Learn{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon" href="{% static 'payments/images/favicon-checkout.png' %}" />
+{% endblock favicon %}
+{% block app_content %}
+    <section class="workspace-document workspace-document--narrow">
+        <article class="learn-panel transaction-card">
+            <header>
+                <h1>Confirmar compra</h1>
+                <p>Revisa el curso y el importe antes de pagar.</p>
+            </header>
+            <dl class="transaction-summary">
+                <div><dt>Curso</dt><dd>{{ payment.course.title }}</dd></div>
+                <div><dt>Instructor</dt><dd>{{ payment.course.owner }}</dd></div>
+                <div><dt>Importe</dt><dd>{{ payment.amount }} coins <span>{{ payment.currency }}</span></dd></div>
+            </dl>
+            <form method="post" action="{{ payment.get_pay_url }}">
+                {% csrf_token %}
+                <button type="submit" class="learn-button learn-button--primary">Confirmar pago</button>
+            </form>
+            <p>Modo de demostración</p>
+            <a href="{% url 'courses:course_detail' slug=payment.course.slug %}" class="learn-button">Cancelar y volver al curso</a>
+        </article>
+    </section>
+{% endblock app_content %}

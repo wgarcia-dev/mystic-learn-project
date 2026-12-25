@@ -1,0 +1,7 @@
+Hola {{ name }},
+
+El equipo de Mystic Learn ha actualizado el rol de tu cuenta {{ username }}.
+Tu nuevo rol es: {{ role }}.
+
+Al iniciar sesión verás las herramientas correspondientes a tus nuevas funciones.
+Si no esperabas este cambio, responde a este correo para que podamos ayudarte.

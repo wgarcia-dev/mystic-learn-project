@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+    <body style="margin: 0;
+                 background: #f1f5f4;
+                 font-family: Arial, sans-serif;
+                 color: #183c34">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+            <tr>
+                <td align="center" style="padding: 40px 16px;">
+                    <table role="presentation"
+                           width="580"
+                           cellspacing="0"
+                           cellpadding="0"
+                           style="max-width: 100%;
+                                  background: white;
+                                  border: 1px solid #dce5e1;
+                                  border-radius: 16px">
+                        <tr>
+                            <td style="padding: 28px 36px;
+                                       background: #123c32;
+                                       color: #a9eed4;
+                                       font-size: 22px;
+                                       font-weight: bold">Mystic Learn</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 36px;">
+                                <p style="color: #52756a;
+                                          font-size: 12px;
+                                          letter-spacing: 2px;
+                                          margin: 0 0 20px">TU COMUNIDAD DE APRENDIZAJE</p>
+                                <h1 style="font-size: 26px; line-height: 1.3; margin: 0 0 24px;">
+                                    {% if template_key == "account_created" %}
+                                        Tu próxima etapa comienza aquí
+                                    {% elif template_key == "course_notice" %}
+                                        Novedades de tu curso
+                                    {% else %}
+                                        Una actualización sobre tu cuenta
+                                    {% endif %}
+                                </h1>
+                                <div style="font-size: 16px;
+                                            line-height: 1.8;
+                                            white-space: pre-line">{{ message_body }}</div>
+                                {% if reason %}
+                                    <div style="margin: 24px 0;
+                                                padding: 20px;
+                                                background: #f3f7f5;
+                                                border-left: 3px solid #528c75">
+                                        <strong>Motivo informado por administración</strong>
+                                        <p style="margin: 12px 0 0;">{{ reason }}</p>
+                                    </div>
+                                {% endif %}
+                                {% if action_url %}
+                                    <p style="margin: 28px 0 12px;">
+                                        <a href="{{ action_url }}"
+                                           style="display: inline-block;
+                                                  padding: 14px 24px;
+                                                  background: #17724f;
+                                                  color: white;
+                                                  text-decoration: none;
+                                                  border-radius: 8px;
+                                                  font-weight: bold">
+                                            {% if has_initial_password %}
+                                                Cambiar mi contraseña
+                                            {% else %}
+                                                Establecer mi contraseña
+                                            {% endif %}
+                                        </a>
+                                    </p>
+                                    <p style="margin: 0; font-size: 13px; color: #52756a">
+                                        Este enlace es personal y temporal. Si caduca, solicita uno nuevo
+                                        desde «Recuperar contraseña».
+                                    </p>
+                                {% endif %}
+                                <p style="margin-top: 28px; margin-bottom: 0;">
+                                    Si necesitas ayuda, responde a este correo. Estamos para acompañarte.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="border-top: 1px solid #e6ece9;
+                                       padding: 22px 36px;
+                                       font-size: 12px;
+                                       color: #52756a">
+                                Mystic Learn - Aprende a tu ritmo, construye tu futuro.
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </body>
+</html>

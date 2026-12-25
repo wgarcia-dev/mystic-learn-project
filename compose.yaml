@@ -1,0 +1,22 @@
+services:
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: elearning.settings.dev
+      DB_NAME: /app/data/db.sqlite3
+      PUBLIC_BASE_URL: http://localhost:8000
+    command: >-
+      sh -c "python manage.py migrate --noinput &&
+      exec python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+    volumes:
+      - database:/app/data
+      - media:/app/media
+      - private_media:/app/private_media
+
+volumes:
+  database:
+  media:
+  private_media:

@@ -1,0 +1,72 @@
+{% load markdown_extras %}
+<article class="course-card learn-panel{% if not course.image %} campus-course--text{% endif %}">
+    <div class="course-card__cover">
+        <div class="course-card__fallback" aria-hidden="true">
+            {% if catalog_preview %}
+                <span class="course-mark">{{ course.title|first|upper }}</span>
+                {% include "core/icons/code.html" %}
+            {% else %}
+                {{ course.title|first|upper }}
+            {% endif %}
+        </div>
+        {% if course.image %}
+            <img src="{{ course.image.url }}" alt="" loading="lazy" decoding="async" />
+        {% endif %}
+        <span class="campus-course-price">
+            {% if course.is_free %}Gratis{% else %}{{ course.price }} coins{% endif %}
+        </span>
+    </div>
+    <div class="course-card__body">
+        <div class="course-card__level">
+            <span>{{ course.get_level_display }}</span>
+            {% if course.id in completed_course_ids %}
+                <span>Completado</span>
+            {% elif course.id in enrolled_ids %}
+                <span>Inscrito</span>
+            {% endif %}
+        </div>
+        {% if heading_level == 2 %}
+            <h2>{{ course.title }}</h2>
+        {% else %}
+            <h3>{{ course.title }}</h3>
+        {% endif %}
+        <p class="campus-course-byline">{{ course.owner.get_full_name|default:course.owner.username }}</p>
+        {% if catalog_preview and course.overview %}
+            {% with summary=course.overview|markdown_excerpt %}
+                {% if summary %}<p class="course-card__description">{{ summary|truncatewords:24 }}</p>{% endif %}
+            {% endwith %}
+        {% endif %}
+        <div class="course-card__stats">
+            {% with module_count=course.modules.count %}
+                <span>{{ module_count }} nivel{{ module_count|pluralize:"es" }}</span>
+            {% endwith %}
+
+        </div>
+        {% if not catalog_preview %}
+            <dl class="course-card__dates">
+                <div><dt>Creado</dt><dd>{{ course.created_at|date:"d/m/Y" }}</dd></div>
+                <div><dt>Actualizado</dt><dd>{{ course.updated_at|date:"d/m/Y" }}</dd></div>
+            </dl>
+        {% endif %}
+        <div class="learn-actions course-card__actions">
+            {% if request.user.is_authenticated and request.user.is_admin_user or request.user.is_authenticated and course.owner_id == request.user.pk %}
+                <a href="{{ course.get_manage_url }}" class="learn-button learn-button--primary">Gestionar contenido</a>
+                <a href="{{ course.get_absolute_url }}" class="learn-button"
+                   aria-label="Ver curso {{ course.title }}">Ver curso</a>
+                <a href="{{ course.get_update_url }}?next={{ request.path|urlencode }}"
+                   class="learn-button" aria-label="Editar {{ course.title }}">Editar ficha</a>
+                <a href="{{ course.get_delete_url }}" class="learn-button learn-button--danger"
+                   aria-label="Eliminar {{ course.title }}">Eliminar curso</a>
+            {% elif course.id in completed_course_ids %}
+                <a href="{{ course.get_absolute_url }}" class="learn-button"
+                   aria-label="Revisar {{ course.title }}">Revisar</a>
+            {% elif course.id in enrolled_ids %}
+                <a href="{{ course.get_absolute_url }}" class="learn-button learn-button--primary"
+                   aria-label="Continuar {{ course.title }}">Continuar</a>
+            {% else %}
+                <a href="{{ course.get_absolute_url }}" class="learn-button"
+                   aria-label="Ver curso {{ course.title }}">Ver curso</a>
+            {% endif %}
+        </div>
+    </div>
+</article>

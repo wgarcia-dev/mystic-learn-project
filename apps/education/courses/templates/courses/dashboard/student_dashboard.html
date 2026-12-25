@@ -1,0 +1,132 @@
+{% extends "layouts/base_courses.html" %}
+
+{% load static l10n %}
+
+{% block title_pag %}Mi aprendizaje | Mystic Learn{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon" href="{% static 'courses/assets/images/dashboard/favicon-instructor-dashboard.png' %}" />
+{% endblock favicon %}
+{% block app_content %}
+    <section class="learn-page">
+        <div class="learn-shell learn-content student-page">
+            <div class="learn-page-heading campus-dashboard-title campus-student-title">
+                <div class="student-identity">
+                    <span class="student-avatar" aria-hidden="true">
+                        {% if request.user.profile.avatar %}
+                            <img src="{{ request.user.profile.avatar.url }}" width="64" height="64" alt="" />
+                        {% else %}
+                            {{ request.user.username|slice:":2"|upper }}
+                        {% endif %}
+                    </span>
+                    <div>
+                        <h1 class="learn-title">Mi aprendizaje</h1>
+                        <p>{{ request.user.get_full_name|default:request.user.username }} <span aria-hidden="true">·</span> Nivel {{ level_number|default:1 }}{% if level_name %} — {{ level_name }}{% endif %}</p>
+                    </div>
+                </div>
+                <div class="learn-actions">
+                    <a href="{% url 'progress:leaderboard' %}" class="learn-button">Ranking</a>
+                    <a href="{% url 'certificates:certificate_list' %}" class="learn-button">Certificados</a>
+                </div>
+            </div>
+
+            <div class="student-layout">
+                <section aria-labelledby="student-courses-title">
+                    <div class="student-section__heading">
+                        <h2 id="student-courses-title" class="learn-section-title">Mis cursos</h2>
+                        {% if enrolled_courses %}
+                            <a href="{% url 'courses:course_list' %}" class="learn-button">Ver catálogo</a>
+                        {% endif %}
+                    </div>
+                    <div class="student-courses">
+                        {% for course in enrolled_courses %}
+                            {% with progress=course.student_progress %}
+                                <article class="learn-panel student-course">
+                                    <div class="student-course__cover course-card__cover">
+                                        <div class="course-card__fallback" aria-hidden="true">{{ course.title|first|upper }}</div>
+                                        {% if course.image %}
+                                            <img src="{{ course.image.url }}" alt="" loading="lazy" decoding="async" />
+                                        {% endif %}
+                                    </div>
+                                    <div class="student-course__body">
+                                        {% with module_count=course.modules.count %}
+                                            <p>{{ module_count }} nivel{{ module_count|pluralize:"es" }}</p>
+                                        {% endwith %}
+                                        <h3 id="student-course-{{ course.pk }}">{{ course.title }}</h3>
+                                        <div class="student-course__progress">
+                                            <p id="student-progress-{{ course.pk }}">
+                                                {% if progress %}{{ progress.percentage|floatformat:0 }}% · {{ progress.get_status_display }}{% else %}0% · No iniciado{% endif %}
+                                            </p>
+                                            <progress max="100" value="{{ progress.percentage|default_if_none:0|default:0|unlocalize }}"
+                                                      aria-labelledby="student-course-{{ course.pk }}"
+                                                      aria-describedby="student-progress-{{ course.pk }}"></progress>
+                                        </div>
+                                        <a href="{{ course.get_absolute_url }}" class="learn-button learn-button--primary"
+                                           aria-label="Continuar {{ course.title }}">Continuar curso</a>
+                                    </div>
+                                </article>
+                            {% endwith %}
+                        {% empty %}
+                            <div class="learn-panel learn-empty">
+                                <h3>Aún no tienes cursos</h3>
+                                <p>Explora el catálogo para elegir tu primer curso.</p>
+                                <a href="{% url 'courses:course_list' %}" class="learn-button learn-button--primary">Ver catálogo</a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% include "components/pagination.html" with page_obj=enrollment_page page_param="course_page" %}
+                </section>
+                <aside class="student-side" aria-label="Actividad y progreso">
+                    <section class="student-overview learn-panel" aria-labelledby="student-overview-title">
+                        <h2 id="student-overview-title" class="learn-section-title">Mi progreso</h2>
+                        <dl class="student-stats">
+                            <div><dt>XP total</dt><dd>{{ xp }}</dd></div>
+                            <div><dt>Ranking</dt><dd>{{ rank|default:"—" }}</dd></div>
+                            <div><dt>Trofeos de nivel</dt><dd>{{ achievement_count }}</dd></div>
+                            <div><dt>Cursos completados</dt><dd>{{ certificate_count }}</dd></div>
+                        </dl>
+                        {% if activity_counts %}
+                            <dl class="student-activity" aria-label="Actividad">
+                                <div><dt>Lecciones</dt><dd>{{ activity_counts.lessons }}</dd></div>
+                                <div><dt>Niveles</dt><dd>{{ activity_counts.achievements }}</dd></div>
+                                <div><dt>Cursos</dt><dd>{{ activity_counts.courses }}</dd></div>
+                            </dl>
+                        {% endif %}
+                    </section>
+                    <div class="student-updates">
+                        <section class="learn-panel" aria-labelledby="student-awards-title">
+                            <h2 id="student-awards-title" class="learn-section-title">Trofeos recientes</h2>
+                            <ul class="student-feed">
+                                {% for a in achievements %}
+                                    <li>
+                                        <strong>{{ a.title }}</strong>
+                                        <p>{{ a.course.title }}</p>
+                                    </li>
+                                {% empty %}
+                                    <li><p>Aún no tienes trofeos de nivel.</p></li>
+                                {% endfor %}
+                            </ul>
+                        </section>
+                        <section class="learn-panel" aria-labelledby="student-notices-title">
+                            <h2 id="student-notices-title" class="learn-section-title">Avisos recientes</h2>
+                            <ul class="student-feed">
+                                {% for n in recent_notifications %}
+                                    <li>
+                                        <form method="post" action="{{ n.get_mark_read_url }}">
+                                            {% csrf_token %}
+                                            <button type="submit">
+                                                <strong>{{ n.title }}</strong>
+                                                {% if n.message %}<span>{{ n.message }}</span>{% endif %}
+                                            </button>
+                                        </form>
+                                    </li>
+                                {% empty %}
+                                    <li><p>No tienes avisos recientes.</p></li>
+                                {% endfor %}
+                            </ul>
+                        </section>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </section>
+{% endblock app_content %}

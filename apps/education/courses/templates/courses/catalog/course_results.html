@@ -1,0 +1,35 @@
+{% url 'courses:course_create' as course_create_url %}
+<h2 class="catalog-results-title" id="catalog-results-title" tabindex="-1">
+    Resultados <span data-catalog-count>{{ page_obj.paginator.count }}</span>
+    <span class="catalog-results-loading" aria-hidden="true">Actualizando…</span>
+</h2>
+<div class="course-grid">
+    {% for course in courses %}
+        <div class="catalog-card">
+            {% include "components/course_card.html" with course=course enrolled_ids=enrolled_ids completed_course_ids=completed_course_ids heading_level=3 catalog_preview=True %}
+        </div>
+    {% empty %}
+        <div class="learn-panel learn-empty">
+            {% if request.GET.q or request.GET.category or request.GET.level or request.GET.price %}
+                <h3>Sin resultados</h3>
+                <p>Prueba con otro término o ajusta los filtros.</p>
+            {% elif request.user.is_authenticated and request.user.role == "instructor" %}
+                <h3>Aún no has creado cursos</h3>
+                <a href="{{ course_create_url }}" class="learn-button learn-button--primary">Crear tu primer curso</a>
+            {% elif request.user.is_authenticated and request.user.role == "assistant" %}
+                <h3>Sin cursos asignados</h3>
+                <p>Los cursos en los que colaboras aparecerán aquí.</p>
+            {% elif request.user.is_authenticated and request.user.is_admin_user %}
+                <h3>No hay cursos registrados</h3>
+                <div class="learn-actions">
+                    <a href="{{ course_create_url }}" class="learn-button learn-button--primary">Crear curso</a>
+                    <a href="{% url 'management:admin_dashboard' %}" class="learn-button">Panel de administración</a>
+                </div>
+            {% else %}
+                <h3>No hay cursos disponibles</h3>
+                <p>Vuelve más adelante para consultar el catálogo.</p>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>
+{% include "components/pagination.html" with page_obj=page_obj page_param=page_param %}

@@ -1,0 +1,7 @@
+Hola {{ buyer_name }},
+
+Adjuntamos el comprobante {{ invoice_number }} correspondiente al curso "{{ course_title }}".
+
+Este es un comprobante comercial interno y no constituye una factura electrónica SRI.
+
+Mystic Learn

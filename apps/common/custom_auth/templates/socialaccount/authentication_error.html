@@ -1,0 +1,33 @@
+{% extends "layouts/base_auth_google.html" %}
+
+{% load static %}
+
+{% block title_pag %}Error de autenticación | Mystic Learn{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon"
+          href="{% static 'custom_auth/assets/images/socialaccount/favicon-auth-error.png' %}" />
+{% endblock favicon %}
+{% block auth_status %}error{% endblock auth_status %}
+{% block auth_eyebrow %}Error - conexión Google{% endblock auth_eyebrow %}
+{% block auth_title %}No pudimos <span class="text-danger-500">conectarte</span>{% endblock auth_title %}
+{% block auth_message %}
+    Ocurrió un error al intentar iniciar sesión con tu cuenta de Google. Vuelve a intentarlo o usa otro método de acceso.
+{% endblock auth_message %}
+{% block auth_detail %}
+    {% if auth_error.code or auth_error.exception %}
+        <div class="mt-6 w-full max-w-sm rounded-md border border-danger-500/40 bg-danger-500/5 px-4 py-3 text-left">
+            {% if auth_error.code %}
+                <p class="font-tiny5 text-ui-caption uppercase tracking-widest text-danger-500">código: {{ auth_error.code }}</p>
+            {% endif %}
+            {% if auth_error.exception %}
+                <p class="mt-1.5 wrap-break-word font-roboto-mono text-xs text-void-300">{{ auth_error.exception }}</p>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock auth_detail %}
+{% block auth_actions %}
+    <a href="{% url 'custom_auth:login' %}"
+       class="btn-arcade pixel-corners w-full sm:w-auto">{% include "components/icon.html" with name="retry" decorative=True icon_class="inline-block h-4 w-4" only %} Volver a intentar</a>
+    <a href="{% url 'core:index' %}"
+       class="btn-ghost pixel-corners w-full sm:w-auto">Ir al inicio</a>
+{% endblock auth_actions %}

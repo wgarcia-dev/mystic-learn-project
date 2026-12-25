@@ -1,0 +1,11 @@
+<div data-panel-content data-result-count="{{ category_page.paginator.count }}">
+    <p class="admin-result-summary">{{ category_page.paginator.count }} categoría{{ category_page.paginator.count|pluralize }}</p>
+    <ul id="admin-category-list" class="space-y-2">
+        {% for category in category_page %}
+            {% include "management/partials/category_item.html" %}
+        {% empty %}
+            <li class="admin-empty">{% if category_search %}Ninguna categoría coincide con la búsqueda.{% else %}No hay categorías. Crea la primera arriba.{% endif %}</li>
+        {% endfor %}
+    </ul>
+    {% include "components/pagination.html" with page_obj=category_page page_param="category_page" query_keys="category_q" page_anchor="#admin-categories-panel" %}
+</div>

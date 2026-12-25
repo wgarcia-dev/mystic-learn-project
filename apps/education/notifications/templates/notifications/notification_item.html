@@ -1,0 +1,24 @@
+<article class="notification-row"
+         data-notification-id="{{ notification.pk }}"
+         {% if not notification.is_read %}data-notification-unread{% endif %}>
+    <form method="post" action="{{ notification.get_mark_read_url }}">
+        {% csrf_token %}
+        <button type="submit" class="notification-row__message">
+            <span class="notification-row__title">{{ notification.title }}</span>
+            <span class="notification-row__unread">Sin leer</span>
+            {% if notification.message %}<span class="mt-1 block text-sm text-void-300">{{ notification.message }}</span>{% endif %}
+            <time class="mt-2 block text-xs text-void-400" datetime="{{ notification.created_at|date:'c' }}">{{ notification.created_at|date:"d/m/Y H:i" }}</time>
+        </button>
+    </form>
+    <form method="post"
+          action="{{ notification.get_mark_read_url }}"
+          data-notification-read>
+        {% csrf_token %}
+        <button type="submit"
+                class="btn-ghost min-h-8 text-xs"
+                {% if notification.is_read %}disabled{% endif %}>
+            {% include "components/icon.html" with name="success" decorative=True icon_class="inline-block h-4 w-4" only %}
+            {% if notification.is_read %}Leída{% else %}Marcar como leída{% endif %}
+        </button>
+    </form>
+</article>

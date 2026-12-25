@@ -1,0 +1,118 @@
+{% extends "layouts/base_courses.html" %}
+
+{% load static %}
+
+{% block title_pag %}Catálogo de cursos | Mystic Learn{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon"
+          href="{% static 'courses/assets/images/crud/favicon-list-course.png' %}" />
+{% endblock favicon %}
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'courses/css/catalog.css' %}?v=layout" />
+{% endblock styles %}
+{% block scripts %}
+    {{ block.super }}
+    <script src="{% static 'courses/js/course-catalog.js' %}?v=academy" defer></script>
+{% endblock scripts %}
+{% block app_content %}
+    <section class="learn-page catalog-page">
+        <div class="learn-shell learn-content">
+            <header class="campus-catalog">
+                <div class="learn-page-heading campus-catalog-heading">
+                    <div>
+                        <h1 class="learn-title">Catálogo de cursos</h1>
+                        <p class="catalog-intro">Encuentra el curso que encaja con lo que quieres aprender.</p>
+                    </div>
+                    {% if request.user.is_authenticated and request.user.is_admin_user or request.user.is_authenticated and request.user.role == "instructor" %}
+                        <a href="{% url 'courses:course_create' %}" class="learn-button learn-button--primary">Crear curso</a>
+                    {% endif %}
+                </div>
+                <form method="get"
+                      id="catalog-filter-form"
+                      class="catalog-filters campus-filter-bar" aria-label="Filtrar cursos">
+                    <div class="catalog-filters__quick">
+                        <div class="catalog-filters__search">
+                            <label for="search-q" class="sr-only">Buscar cursos</label>
+                            <input type="search"
+                                   id="search-q"
+                                   name="q"
+                                   value="{{ active_filters.q }}"
+                                   placeholder="Busca un curso" />
+                        </div>
+                        <button type="submit" class="learn-button learn-button--primary">Buscar</button>
+                    </div>
+                    <div class="catalog-filters__options" data-catalog-filter-details
+                             {% if active_filters.category or active_filters.level or active_filters.price or active_filters.sort %}data-has-filters{% endif %}>
+                        <button type="button" id="filter-toggle" hidden class="learn-button" aria-controls="filter-options" aria-expanded="true">
+                            Filtros y orden
+                            <span class="catalog-filters__active">Activos</span>
+                        </button>
+                        <div id="filter-options">
+                        <div class="catalog-filters__fields">
+                            <div>
+                                <label for="filter-category">Categoría</label>
+                                <select id="filter-category"
+                                        name="category">
+                                    <option value="">Todas</option>
+                                    {% for cat in categories %}
+                                        <option value="{{ cat.slug }}"
+                                                {% if active_filters.category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div>
+                                <label for="filter-level">Nivel</label>
+                                <select id="filter-level"
+                                        name="level">
+                                    <option value="">Todos</option>
+                                    {% for code, label in level_choices %}
+                                        <option value="{{ code }}"
+                                                {% if active_filters.level == code %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div>
+                                <label for="filter-price">Precio</label>
+                                <select id="filter-price"
+                                        name="price">
+                                    <option value="">Todas</option>
+                                    <option value="free"
+                                            {% if active_filters.price == 'free' %}selected{% endif %}>Gratis</option>
+                                    <option value="paid"
+                                            {% if active_filters.price == 'paid' %}selected{% endif %}>De pago</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="filter-sort">Ordenar</label>
+                                <select id="filter-sort"
+                                        name="sort">
+                                    <option value="">Recientes</option>
+                                    <option value="price_asc"
+                                            {% if active_filters.sort == 'price_asc' %}selected{% endif %}>Menor precio</option>
+                                    <option value="price_desc"
+                                            {% if active_filters.sort == 'price_desc' %}selected{% endif %}>Mayor precio</option>
+                                    <option value="rating"
+                                            {% if active_filters.sort == 'rating' %}selected{% endif %}>Valoración</option>
+                                    <option value="popular"
+                                            {% if active_filters.sort == 'popular' %}selected{% endif %}>Inscritos</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="learn-actions">
+                            <button type="submit"
+                                    class="learn-button learn-button--primary">Aplicar filtros</button>
+                            <a href="{% url 'courses:course_list' %}"
+                               class="learn-button">Limpiar filtros</a>
+                        </div>
+                        </div>
+                    </div>
+                </form>
+            </header>
+            <p id="catalog-status" class="catalog-status" role="status"></p>
+            <p id="catalog-error" class="catalog-error" role="alert" hidden></p>
+            <div id="catalog-results" aria-busy="false">
+                {% include "courses/catalog/course_results.html" with page_param="page" %}
+            </div>
+        </div>
+    </section>
+{% endblock app_content %}

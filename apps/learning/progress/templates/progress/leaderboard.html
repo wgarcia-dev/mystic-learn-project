@@ -1,0 +1,62 @@
+{% extends "layouts/base_courses.html" %}
+
+{% load static %}
+
+{% block title_pag %}Leaderboard | Mystic Learn{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon"
+          href="{% static 'courses/assets/images/favicon-lesson.png' %}" />
+{% endblock favicon %}
+{% block app_content %}
+    <section class="relative overflow-hidden bg-void-950">
+        <div class="absolute inset-0 grid-bg"></div>
+        <div class="absolute -top-20 left-1/4 h-80 w-80 rounded-full bg-gold-500/10 blur-3xl"></div>
+        <div class="absolute bottom-0 right-0 h-72 w-72 rounded-full bg-neon-500/10 blur-3xl"></div>
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            {% include "components/section_header.html" with eyebrow="Hall of fame" title='Leader<b>board</b> <span class="text-gold-400 glow-gold">global</span>' subtitle="Los jugadores con mejor trayectoria en el arcade. Acumula XP completando lecciones y cursos." %}
+            <div class="mt-8 grid gap-4 sm:grid-cols-3">
+                {% include "components/stat_card.html" with value=user_xp label="Tu XP total" accent="neon" %}
+                {% include "components/stat_card.html" with value=user_rank|default:"—" label="Tu posición" accent="gold" %}
+                {% include "components/stat_card.html" with value=player_count label="Jugadores rankeados" accent="cyan" %}
+            </div>
+            <div class="mt-10 card-arcade pixel-corners overflow-hidden">
+                <div class="border-b border-void-500/30 bg-void-800/60 px-6 py-4">
+                    <h2 class="font-tiny5 text-lg uppercase tracking-widest text-gold-400 glow-gold">Ranking de jugadores</h2>
+                </div>
+                <ul class="divide-y divide-void-500/20">
+                    {% for player in leaderboard %}
+                        <li class="flex flex-wrap items-center gap-4 px-6 py-4
+                                   {% if player.pk == request.user.pk %}bg-neon-500/5{% endif %}">
+                            <span class="w-12 text-center font-tiny5 text-xl
+                                         {% if page_obj.number == 1 and forloop.counter == 1 %}text-gold-400 glow-gold{% elif page_obj.number == 1 and forloop.counter == 2 %}text-void-100{% elif page_obj.number == 1 and forloop.counter == 3 %}text-amber-500{% else %}text-void-500{% endif %}">
+                                {{ page_obj.start_index|add:forloop.counter0 }}
+                            </span>
+                            <span class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-neon-500/40 bg-void-800 font-tiny5 text-sm text-neon-400">
+                                {% if player.profile.avatar %}
+                                    <img src="{{ player.profile.avatar.url }}"
+                                         alt="avatar"
+                                         class="h-full w-full object-cover" />
+                                {% else %}
+                                    {{ player.username|slice:":2"|upper }}
+                                {% endif %}
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate font-tiny5 text-base uppercase tracking-widest text-white
+                                          {% if player.pk == request.user.pk %}text-neon-400{% endif %}">{{ player.get_full_name|default:player.username }}</p>
+                                <p class="text-ui-caption uppercase tracking-widest text-void-500">
+                                    {{ player.lesson_count }} lecciones - {{ player.achievement_count }} niveles - {{ player.certificate_count }} cursos
+                                </p>
+                            </div>
+                            <span class="font-tiny5 text-xl text-neon-400 glow-neon">{{ player.total_xp }} <span class="text-xs text-void-400">XP</span></span>
+                        </li>
+                    {% empty %}
+                        <li class="px-6 py-12">
+                            {% include "components/empty_state.html" with title="SIN JUGADORES" message="Todavía no hay estudiantes activos en el ranking. Cuando se registren, aparecerán aquí." accent="gold" %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% include "components/pagination.html" with page_obj=page_obj page_param="page" %}
+        </div>
+    </section>
+{% endblock app_content %}

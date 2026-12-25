@@ -1,0 +1,6 @@
+{% extends "layouts/account_email.html" %}
+{% block heading %}Verifica tu correo{% endblock %}
+{% block introduction %}<p>Confirma tu dirección de correo para activar tu cuenta.</p>{% endblock %}
+{% block destination %}{{ protocol }}://{{ domain }}{% url 'custom_auth:verify_email' uidb64=uid token=token %}{% endblock %}
+{% block action %}Verificar mi correo{% endblock %}
+{% block fallback %}<p style="font-size:13px;overflow-wrap:anywhere">Si el botón no funciona, copia este enlace en el navegador:<br>{{ protocol }}://{{ domain }}{% url 'custom_auth:verify_email' uidb64=uid token=token %}</p>{% endblock %}

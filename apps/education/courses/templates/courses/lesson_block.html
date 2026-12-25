@@ -1,0 +1,56 @@
+{% load markdown_extras %}
+
+<article class="card-arcade card-arcade-no-hover pixel-corners overflow-hidden"
+         data-block-id="{{ block.pk }}">
+    <div class="p-6 sm:p-8">
+        {% if block.content_type.model == "title" %}
+            <h2 class="font-tiny5 text-3xl uppercase tracking-wide text-white">{{ block.item.title|markdown_inline }}</h2>
+        {% elif block.content_type.model == "text" %}
+            <div class="markdown-body text-base leading-7 text-void-100">{{ block.item.content|markdown }}</div>
+        {% elif block.content_type.model == "image" %}
+            <figure>
+                <img src="{{ block.item.file.url }}"
+                     alt="{{ block.item.title }}"
+                     class="max-h-[32rem] w-full object-contain"
+                     loading="lazy" />
+                <figcaption class="mt-3 text-sm text-void-300">{{ block.item.title }}</figcaption>
+            </figure>
+        {% elif block.content_type.model == "video" %}
+            {% include "courses/partials/video.html" %}
+        {% elif block.content_type.model == "file" %}
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <p class="font-tiny5 text-lg text-white">{{ block.item.title }}</p>
+                <a class="btn-ghost text-xs" href="{{ block.get_download_url }}">Descargar</a>
+            </div>
+        {% elif block.content_type.model == "quiz" %}
+            <h2 class="font-tiny5 text-2xl text-white">{{ block.item.title|markdown_inline }}</h2>
+            {% if quiz_results and block.pk == quiz_result_block_id %}
+                <p data-quiz-result
+                   tabindex="-1"
+                   role="status"
+                   class="mt-4 font-tiny5 text-lg
+                          {% if quiz_passed %}text-neon-400{% else %}text-danger-400{% endif %}">{% if quiz_passed %}QUIZ SUPERADO{% else %}INTÉNTALO DE NUEVO{% endif %} - {{ quiz_points|floatformat:2 }} / {{ quiz_maximum }} puntos ({{ quiz_score }}%)</p>
+                <ul class="mt-3 space-y-2 text-sm text-void-200">{% for result in quiz_results %}<li>{{ result.question.text }}: {% if result.is_right %}Correcta{% else %}Revisa tu respuesta{% endif %}</li>{% endfor %}</ul>
+            {% endif %}
+            <form method="post" data-quiz-player class="mt-5 space-y-5">
+                {% csrf_token %}
+                <p class="text-sm text-cyber-300">Puntaje máximo: {{ block.item.effective_maximum }} puntos. Mínimo para aprobar: {{ block.item.effective_minimum|floatformat:2 }} puntos. Las preguntas tienen el mismo valor.</p>
+                <input type="hidden" name="quiz_block_id" value="{{ block.pk }}" />
+                {% for question in block.quiz_questions %}<fieldset><legend>{{ question.text }}</legend>{% if question.image %}<img src="{{ question.image.url }}"
+     alt="Multimedia de la pregunta"
+     class="mt-3 w-full rounded border border-void-500/30"
+     loading="lazy" />{% endif %}{% if question.video %}<video class="mt-3 aspect-video w-full rounded border border-cyber-500/40"
+       controls
+       controlslist="nodownload noremoteplayback"
+       disablepictureinpicture
+       playsinline
+       preload="metadata"><source src="{% url 'courses:question_video_stream' block_id=block.pk question_id=question.pk %}" /></video>{% endif %}{% if question.attachment %}<a href="{% url 'courses:question_attachment_download' block_id=block.pk question_id=question.pk %}"
+   class="mt-3 inline-flex btn-ghost text-xs">Descargar archivo de la pregunta</a>{% endif %}{% for choice in question.choices %}<label class="mt-2 flex gap-2"><input type="{% if question.multiple %}checkbox{% else %}radio{% endif %}"
+       name="q_{{ question.pk }}"
+       value="{{ choice.pk }}"
+       {% if preview %}disabled{% endif %} />{{ choice.text }}</label>{% endfor %}</fieldset>{% endfor %}
+                {% if preview %}<p class="text-sm text-cyber-300">Vista previa: explora las preguntas sin guardar intentos ni progreso.</p>{% else %}<button class="btn-arcade" type="submit">{% if quiz_results and block.pk == quiz_result_block_id %}Volver a evaluar{% else %}Evaluar respuestas{% endif %}</button>{% endif %}
+            </form>
+        {% endif %}
+    </div>
+</article>

@@ -1,0 +1,63 @@
+{% extends "layouts/base_courses.html" %}
+
+{% load static %}
+
+{% block title_pag %}Verificar Trofeo | Mystic Learn{% endblock title_pag %}
+{% block styles %}
+    <link rel="icon"
+          href="{% static 'certificates/assets/images/favicon-certification-verify.webp' %}" />
+{% endblock styles %}
+{% block app_content %}
+    <section class="workspace-document workspace-document--narrow">
+        <div class="absolute inset-0 grid-bg"></div>
+        <div class="absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-neon-500/10 blur-3xl"></div>
+        <div class="relative max-w-xl mx-auto px-4 py-16 w-full">
+            <div class="card-arcade pixel-corners overflow-hidden">
+                <div class="border-b border-void-500/40 bg-void-800/80 px-6 py-4 flex items-center justify-center gap-3">
+                    <span class="h-3 w-3 rounded-full bg-danger-500"></span>
+                    <span class="h-3 w-3 rounded-full bg-gold-400"></span>
+                    <span class="h-3 w-3 rounded-full bg-neon-500"></span>
+                </div>
+                <div class="p-8 sm:p-12 text-center">
+                    <p class="font-tiny5 text-xs uppercase tracking-[0.4em] text-void-400">Mystic Arcade - Validation Station</p>
+                    {% if valid %}
+                        <h1 class="mt-6 text-neon-400">Certificado verificado</h1>
+                        <div class="mt-6 mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-neon-500/60 bg-neon-500/10">
+                            <span class="text-neon-400 glow-neon">
+                                {% include "components/icon.html" with name="star" decorative=True icon_class="h-9 w-9" only %}
+                            </span>
+                        </div>
+                        <div class="mt-8 space-y-4 text-left">
+                            <div class="flex items-center justify-between gap-4 rounded border border-void-500/40 bg-void-900 px-5 py-4">
+                                <span class="text-xs uppercase tracking-widest text-void-400">Jugador</span>
+                                <span class="font-tiny5 text-lg uppercase tracking-widest text-white">{{ certificate.student_name }}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 rounded border border-void-500/40 bg-void-900 px-5 py-4">
+                                <span class="text-xs uppercase tracking-widest text-void-400">Cartucho</span>
+                                <span class="font-tiny5 text-lg uppercase tracking-widest text-neon-400">{{ certificate.course_title }}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 rounded border border-void-500/40 bg-void-900 px-5 py-4">
+                                <span class="text-xs uppercase tracking-widest text-void-400">Emitido</span>
+                                <span class="font-mono text-sm text-cyber-400">{{ certificate.issued_at|date:"d/m/Y" }}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 rounded border border-void-500/40 bg-void-900 px-5 py-4">
+                                <span class="text-xs uppercase tracking-widest text-void-400">Código</span>
+                                <span class="font-mono text-sm text-gold-400">{{ certificate.code }}</span>
+                            </div>
+                        </div>
+                        <p class="mt-8 font-tiny5 text-xs uppercase tracking-widest text-neon-400 glow-neon">{% include "components/icon.html" with name="success" decorative=True icon_class="inline-block h-4 w-4" only %} Trofeo auténtico - 100% superado</p>
+                    {% else %}
+                        <h1 class="mt-6 text-danger-400">Certificado no encontrado</h1>
+                        <div class="mt-6 mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-danger-600/60 bg-danger-600/10">
+                            <span class="text-4xl text-danger-500">!</span>
+                        </div>
+                        <p class="mt-8 text-sm uppercase tracking-widest text-void-400">El código escaneado no corresponde a ningún trofeo emitido.</p>
+                        <p class="mt-2 text-xs uppercase tracking-widest text-void-500">Si crees que es un error, contacta con el instructor del curso.</p>
+                    {% endif %}
+                    <a href="{% url 'courses:course_list' %}"
+                       class="mt-10 inline-block btn-ghost pixel-corners text-xs">{% include "components/icon.html" with name="back" decorative=True icon_class="inline-block h-4 w-4" only %} Volver al arcade</a>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock app_content %}

@@ -1,0 +1,50 @@
+<div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        {% if prev_content %}
+            {% if preview %}
+                <a href="{{ prev_content.get_preview_url }}"
+                   class="btn-ghost pixel-corners-sm text-xs">Anterior</a>
+            {% else %}
+                <a href="{{ prev_content.get_absolute_url }}"
+                   class="btn-ghost pixel-corners-sm text-xs">Anterior</a>
+            {% endif %}
+        {% endif %}
+    </div>
+    {% if preview %}
+        <span class="sm:mx-auto font-tiny5 text-sm uppercase tracking-widest text-gold-400">Solo lectura</span>
+    {% elif is_quiz %}
+        {% if is_completed %}
+            <span class="sm:mx-auto font-tiny5 text-sm uppercase tracking-widest text-neon-400 glow-neon">{% include "components/icon.html" with name="success" decorative=True icon_class="inline-block h-4 w-4" only %} Nivel completado</span>
+        {% else %}
+            <span class="sm:mx-auto font-tiny5 text-sm uppercase tracking-widest text-magenta-400 glow-magenta">Supera el quiz para avanzar</span>
+        {% endif %}
+    {% elif not is_completed %}
+        <form method="post"
+              action="{% url 'courses:lesson_detail' slug=course.slug content_id=current.id %}"
+              class="sm:mx-auto"
+              data-learning-complete>
+            {% csrf_token %}
+            <button type="submit"
+                    class="btn-arcade pixel-corners">Marcar como completada</button>
+        </form>
+    {% else %}
+        <span class="sm:mx-auto font-tiny5 text-sm uppercase tracking-widest text-neon-400 glow-neon">{% include "components/icon.html" with name="success" decorative=True icon_class="inline-block h-4 w-4" only %} Nivel completado</span>
+    {% endif %}
+    <div class="text-right">
+        {% if next_content %}
+            {% if preview %}
+                <a href="{{ next_content.get_preview_url }}"
+                   class="btn-ghost pixel-corners-sm text-xs">Siguiente</a>
+            {% elif not is_quiz %}
+                <a href="{{ next_content.get_absolute_url }}"
+                   class="btn-ghost pixel-corners-sm text-xs">Siguiente</a>
+            {% elif is_completed %}
+                <a href="{{ next_content.get_absolute_url }}"
+                   class="btn-ghost pixel-corners-sm text-xs">Siguiente</a>
+            {% endif %}
+        {% else %}
+            <a href="{{ course.get_absolute_url }}"
+               class="btn-ghost pixel-corners-sm text-xs">Volver al curso</a>
+        {% endif %}
+    </div>
+</div>

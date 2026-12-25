@@ -1,0 +1,42 @@
+<div class="admin-user-groups" data-panel-content data-result-count="{{ active_page.paginator.count|add:inactive_page.paginator.count }}">
+    <section id="active-users"
+             class="min-w-0"
+             aria-labelledby="active-users-title">
+        <div class="mb-3 flex items-center justify-between gap-3">
+            <h3 id="active-users-title"
+                class="font-tiny5 text-sm uppercase tracking-widest text-neon-400">Activos</h3>
+            <span class="admin-result-count">
+                {{ active_page.paginator.count }}
+            </span>
+        </div>
+        <div class="space-y-3">
+            {% for managed_user in active_page %}
+                {% include "management/partials/user_row.html" %}
+            {% empty %}
+                <p class="admin-empty"
+                   data-empty-state>{% if user_search %}No hay usuarios activos que coincidan con la búsqueda.{% else %}No hay usuarios activos. Crea uno desde el formulario.{% endif %}</p>
+            {% endfor %}
+        </div>
+        {% include "components/pagination.html" with page_obj=active_page page_param="active_page" query_keys="user_q,active_page,inactive_page" page_anchor="#admin-users-panel" %}
+    </section>
+    <section id="inactive-users"
+             class="min-w-0"
+             aria-labelledby="inactive-users-title">
+        <div class="mb-3 flex items-center justify-between gap-3">
+            <h3 id="inactive-users-title"
+                class="font-tiny5 text-sm uppercase tracking-widest text-gold-400">Inactivos</h3>
+            <span class="admin-result-count">
+                {{ inactive_page.paginator.count }}
+            </span>
+        </div>
+        <div class="space-y-3">
+            {% for managed_user in inactive_page %}
+                {% include "management/partials/user_row.html" %}
+            {% empty %}
+                <p class="admin-empty"
+                   data-empty-state>{% if user_search %}No hay usuarios inactivos que coincidan con la búsqueda.{% else %}No hay usuarios inactivos.{% endif %}</p>
+            {% endfor %}
+        </div>
+        {% include "components/pagination.html" with page_obj=inactive_page page_param="inactive_page" query_keys="user_q,active_page,inactive_page" page_anchor="#admin-users-panel" %}
+    </section>
+</div>

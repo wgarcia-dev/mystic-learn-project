@@ -1,0 +1,24 @@
+{% extends "layouts/base_auth.html" %}
+{% block title_pag %}Completar registro | Mystic Learn{% endblock %}
+{% block auth_title %}<h1>Completa tu registro</h1><p>Confirma los datos de tu cuenta de Google para entrar a Mystic Learn.</p>{% endblock %}
+{% block auth_form %}
+<form class="auth-form space-y-5" method="post" action="{% url 'socialaccount_signup' %}">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+        {% if field.is_hidden %}
+            {{ field }}
+        {% else %}
+            <div>
+                <label class="auth-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+                {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            </div>
+        {% endif %}
+    {% endfor %}
+    {{ redirect_field }}
+    <button type="submit" class="btn-arcade w-full">Completar registro</button>
+</form>
+{% endblock %}
+{% block auth_footer %}<a class="campus-auth__footer-link" href="{% url 'custom_auth:login' %}">Volver al inicio de sesión</a>{% endblock %}

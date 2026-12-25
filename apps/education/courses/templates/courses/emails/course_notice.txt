@@ -1,0 +1,7 @@
+Hola, {{ name }}:
+
+Una actualización sobre {{ course_title }}:
+
+{{ message }}
+
+El equipo de Mystic Learn

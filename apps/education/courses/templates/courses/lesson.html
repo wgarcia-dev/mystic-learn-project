@@ -1,0 +1,103 @@
+{% extends "layouts/base_courses.html" %}
+
+{% load static l10n %}
+{% load markdown_extras %}
+
+{% block title_pag %}{{ lesson.title }} | {{ course.title }}{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon"
+          href="{% static 'courses/assets/images/favicon-lesson.png' %}" />
+{% endblock favicon %}
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'courses/vendor/plyr/plyr.css' %}" />
+{% endblock %}
+{% block scripts %}
+    {{ block.super }}
+    <script src="{% static 'reviews/js/course-comments.js' %}" defer></script>
+    <script src="{% static 'courses/vendor/plyr/plyr.js' %}" defer></script>
+    <script src="{% static 'courses/js/video-player.js' %}" defer></script>
+    {% if not preview %}
+        <script src="{% static 'analytics/js/tracker.js' %}" defer></script>
+        <script src="{% static 'courses/js/quiz-player.js' %}" defer></script>
+    {% endif %}
+{% endblock scripts %}
+{% block app_content %}
+    <section data-video-icon-url="{% static 'courses/vendor/plyr/plyr.svg' %}"
+             class="relative bg-void-950"
+             {% if not preview %}
+                 data-learning-lesson="{{ lesson.pk }}"{% endif %}>
+        <div class="absolute inset-0 grid-bg"></div>
+        <div class="learn-shell lesson-shell">
+            <header class="lesson-shell__heading campus-reader-heading">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <a href="{{ course.get_absolute_url }}" class="course-back">
+                        {% include "components/icon.html" with name="back" decorative=True icon_class="h-4 w-4" only %}
+                        {{ course.title }}
+                    </a>
+                    <p class="lesson-heading__module">{{ current.module.title }}</p>
+                </div>
+                <h1 class="mt-3">{{ lesson.title }}</h1>
+                {% if lesson.description %}
+                    <p class="lesson-heading__description">{{ lesson.description }}</p>
+                {% endif %}
+                <div class="lesson-heading__meta">
+                    <p>Lección {{ current_index|add:1 }} de {{ contents|length }}</p>
+                    <a href="#lesson-outline-title" class="learn-button">{% include "components/icon.html" with name="book" decorative=True only %} Temario</a>
+                </div>
+            </header>
+            <div class="lesson-shell__layout">
+                <div class="lesson-shell__content">
+                    <section class="space-y-6" aria-label="Bloques de la lección">
+                        {% for block in blocks %}
+                            {% include "courses/lesson_block.html" with block=block %}
+                        {% endfor %}
+                    </section>
+                    <div data-lesson-navigation>{% include "courses/partials/lesson_navigation.html" %}</div>
+                    {% include "courses/partials/lesson_comments.html" %}
+                </div>
+                <aside class="lesson-shell__status" aria-label="Progreso de estudio">
+                    {% if not preview %}
+                        <div class="learn-panel p-5">
+                            <div class="flex items-center justify-between gap-4">
+                                <p class="text-lg text-neon-400"><span data-progress-value>{{ progress.percentage|floatformat:0 }}</span>%</p>
+                                <span class="text-sm text-void-300">Lección {{ current_index|add:1 }} / {{ contents|length }}</span>
+                            </div>
+                            <progress class="lesson-progress" max="100"
+                                      value="{{ progress.percentage|default_if_none:0|unlocalize }}"
+                                      aria-label="Progreso del curso" data-progress-fill></progress>
+                        </div>
+                    {% else %}
+                        <div class="rounded border border-gold-500/40 bg-gold-500/10 px-5 py-4 font-tiny5 text-xs uppercase tracking-widest text-gold-400">
+                            Vista previa del curso. El progreso está desactivado.
+                        </div>
+                    {% endif %}
+                    <nav class="learn-panel lesson-outline" aria-labelledby="lesson-outline-title">
+                        <h2 id="lesson-outline-title">Contenido del curso</h2>
+                        {% regroup lesson_outline by lesson.module as outline_modules %}
+                        {% for group in outline_modules %}
+                            <h3>{{ group.grouper.title }}</h3>
+                            <ol>
+                                {% for entry in group.list %}
+                                    <li>
+                                        {% if entry.block %}
+                                            {% if preview %}
+                                                {% url 'courses:lesson_preview' slug=course.slug content_id=entry.block.pk as entry_url %}
+                                            {% else %}
+                                                {% url 'courses:lesson_detail' slug=course.slug content_id=entry.block.pk as entry_url %}
+                                            {% endif %}
+                                            <a href="{{ entry_url }}"{% if entry.lesson.pk == lesson.pk %} aria-current="page"{% endif %}>
+                                                {% include "components/icon.html" with name="book" decorative=True only %} {{ entry.lesson.title }}
+                                            </a>
+                                        {% else %}
+                                            <span>{{ entry.lesson.title }}</span>
+                                        {% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ol>
+                        {% endfor %}
+                    </nav>
+                </aside>
+            </div>
+        </div>
+    </section>
+{% endblock app_content %}

@@ -1,0 +1,18 @@
+.profile-settings { max-width: 70rem; padding-block: clamp(1.5rem, 4vw, 3rem); }
+.profile-settings__back { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 2.5rem; color: var(--learn-accent); font-size: 0.875rem; font-weight: 700; }
+.profile-settings__heading { margin-block: 0.45rem 1.75rem; }
+.profile-settings__heading p { margin-block-start: 0.5rem; color: var(--learn-muted); }
+.profile-settings__layout, .profile-settings__form, .profile-settings__actions { display: grid; align-items: start; gap: 1rem; min-width: 0; }
+.profile-identity { display: flex; align-items: center; gap: 0.85rem; padding: 1rem; }
+.profile-identity h2 { font-weight: 800; }
+.profile-identity p { margin-top: 0.2rem; color: var(--learn-muted); font-size: 0.82rem; }
+.profile-identity__avatar { width: 3.25rem; height: 3.25rem; flex: none; border-radius: 50%; object-fit: cover; }
+.profile-identity__initials { display: grid; place-items: center; background: var(--learn-hover); color: var(--learn-accent); font-weight: 800; }
+.profile-settings__actions { gap: 0.5rem; margin-block-start: 0.75rem; }
+.profile-settings__actions a { justify-content: flex-start; }
+.profile-settings__section-heading { display: grid; gap: 0.3rem; margin-block-end: 1.25rem; }
+.profile-settings__section-heading h2 { font-size: 1.15rem; font-weight: 800; }
+.profile-settings__section-heading p { color: var(--learn-muted); font-size: 0.875rem; }
+@media (min-width: 51rem) {
+  .profile-settings__layout { grid-template-columns: minmax(12rem, 0.34fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2rem); }
+}

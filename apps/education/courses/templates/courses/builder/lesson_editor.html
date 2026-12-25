@@ -1,0 +1,117 @@
+{% extends "layouts/base_courses.html" %}
+
+{% load static %}
+
+{% block title_pag %}Editor - {{ lesson.title }}{% endblock %}
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'courses/vendor/plyr/plyr.css' %}" />
+    <link rel="stylesheet"
+          href="{% static 'courses/vendor/easymde/easymde.min.css' %}" />
+{% endblock %}
+{% block scripts %}
+    {{ block.super }}
+    <script src="{% static 'courses/vendor/plyr/plyr.js' %}" defer></script>
+    <script src="{% static 'courses/js/video-player.js' %}" defer></script>
+    <script src="{% static 'courses/vendor/easymde/easymde.min.js' %}" defer></script>
+    <script src="{% static 'courses/js/markdown.js' %}" defer></script>
+    <script src="{% static 'vendor/sortablejs/Sortable.min.js' %}" defer></script>
+    <script src="{% static 'courses/js/quiz-builder.js' %}" defer></script>
+    <script src="{% static 'courses/js/lesson-builder.js' %}" defer></script>
+{% endblock %}
+{% block app_content %}
+    <section data-video-icon-url="{% static 'courses/vendor/plyr/plyr.svg' %}"
+             class="lesson-editor">
+        <div class="learn-shell"
+             data-lesson-builder
+             data-reorder-url="{{ lesson.get_block_reorder_url }}"
+             data-initial-block-type="{{ initial_block_type }}">
+            <a href="{{ course.get_manage_url }}" class="course-back">
+                {% include "components/icon.html" with name="back" decorative=True icon_class="h-4 w-4" only %}
+                Volver al contenido del curso
+            </a>
+            <header>
+                <h1 class="mt-4 font-tiny5 text-3xl text-white"
+                    data-lesson-title>{{ lesson.title }}</h1>
+                <form class="crud-form lesson-editor__metadata"
+                      data-lesson-metadata
+                      action="{{ lesson.get_update_url }}"
+                      method="post">
+                    {% csrf_token %}
+                    <div class="min-w-0">
+                        <label for="lesson-name">Nombre de la lección</label>
+                        <input type="text"
+                               id="lesson-name"
+                               name="title"
+                               value="{{ lesson.title }}"
+                               maxlength="255"
+                               required />
+                    </div>
+                    <div class="min-w-0">
+                        <label for="lesson-xp">Experiencia (XP)</label>
+                        <input id="lesson-xp"
+                               name="experience_points"
+                               type="number"
+                               min="0"
+                               max="10000"
+                               value="{{ lesson.experience_points }}"
+                               required />
+                    </div>
+                    <button class="btn-ghost" type="submit">Guardar datos de la lección</button>
+                </form>
+                {% if lesson.description %}
+                    <p class="mt-3 max-w-3xl text-base text-void-300">{{ lesson.description }}</p>
+                {% endif %}
+                <p class="mt-4 text-sm text-void-300">Los bloques guardados se muestran automáticamente en el curso. Las lecciones vacías no se muestran.</p>
+                <p class="mt-2 text-sm text-void-300">La experiencia se entrega una sola vez. Si hay cuestionarios, el estudiante debe aprobarlos todos; repetirlos no añade XP.</p>
+            </header>
+            <section class="lesson-editor__picker learn-panel"
+                     aria-labelledby="block-picker-title">
+                <h2 id="block-picker-title">Añadir bloque</h2>
+                <p class="mt-1 text-sm text-void-400">Elige un tipo de contenido. Puedes reordenar los bloques con el control de arrastre.</p>
+                <div class="lesson-editor__block-types">
+                    <button data-create-url="{% url 'courses:block_create' slug=course.slug lesson_id=lesson.pk block_type='title' %}"
+                            data-block-type="title"
+                            class="btn-ghost" type="button">Título</button>
+                    <button data-create-url="{% url 'courses:block_create' slug=course.slug lesson_id=lesson.pk block_type='text' %}"
+                            data-block-type="text"
+                            class="btn-ghost" type="button">Texto</button>
+                    <button data-create-url="{% url 'courses:block_create' slug=course.slug lesson_id=lesson.pk block_type='image' %}"
+                            data-block-type="image"
+                            class="btn-ghost" type="button">Imagen</button>
+                    <button data-create-url="{% url 'courses:block_create' slug=course.slug lesson_id=lesson.pk block_type='video' %}"
+                            data-block-type="video"
+                            class="btn-ghost" type="button">Video</button>
+                    <button data-create-url="{% url 'courses:block_create' slug=course.slug lesson_id=lesson.pk block_type='file' %}"
+                            data-block-type="file"
+                            class="btn-ghost" type="button">Archivo</button>
+                    <button data-create-url="{% url 'courses:block_create' slug=course.slug lesson_id=lesson.pk block_type='quiz' %}"
+                            data-block-type="quiz"
+                            class="btn-ghost" type="button">Cuestionario</button>
+                </div>
+            </section>
+            <form class="hidden" aria-hidden="true">
+                {% csrf_token %}
+                <input type="file" data-builder-file />
+            </form>
+            <p class="sr-only" data-reorder-status role="status" aria-live="polite"></p>
+            <section class="notebook mt-8 space-y-4"
+                     data-block-list
+                     aria-label="Bloques ordenados de la lección">
+                {% for block in lesson.blocks.all %}
+                    {% include "courses/builder/partials/block.html" with block=block %}
+                {% empty %}
+                    <div data-empty-state
+                         class="rounded-xl border border-dashed border-void-500/50 bg-void-900/40 p-10 text-center">
+                        <p class="font-tiny5 uppercase tracking-widest text-void-300">Lección vacía</p>
+                        <p class="mt-2 text-sm text-void-500">Elige arriba el primer bloque de tu cuaderno.</p>
+                    </div>
+                {% endfor %}
+            </section>
+            <dialog data-block-dialog
+                    aria-labelledby="block-form-title"
+                    class="m-auto max-h-[88vh] w-[min(92vw,46rem)] overflow-y-auto rounded-xl border border-cyber-500/35 bg-void-950 p-5 text-void-100 shadow-2xl backdrop:bg-black/80 sm:p-7">
+                <div data-block-dialog-content class="min-w-0"></div>
+            </dialog>
+        </div>
+    </section>
+{% endblock %}

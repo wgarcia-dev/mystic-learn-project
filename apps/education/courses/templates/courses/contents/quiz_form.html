@@ -1,0 +1,62 @@
+{% extends "layouts/base_crud.html" %}
+
+{% load static %}
+
+{% block title_pag %}{% if updating %}Editar{% else %}Nuevo{% endif %} quiz | Mystic Learn{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon"
+          href="{% static 'courses/assets/images/contents/favicon-content-form.png' %}" />
+{% endblock favicon %}
+{% block scripts %}
+    {{ block.super }}
+    <script src="{% static 'courses/js/quiz-builder.js' %}" defer></script>
+{% endblock scripts %}
+{% block crud_eyebrow %}Quiz engine{% endblock crud_eyebrow %}
+{% block crud_title %}
+    {% if updating %}Editar <span class="text-magenta-400 glow-magenta">quiz</span>{% else %}Nuevo <span class="text-magenta-400 glow-magenta">quiz</span>{% endif %}
+{% endblock crud_title %}
+{% block crud_body %}
+    <div class="card-arcade card-arcade-no-hover pixel-corners p-6 sm:p-10">
+        <p class="mb-6 text-xs uppercase tracking-widest text-void-400">
+            Nivel: <span class="text-void-200">{{ module.title }}</span>
+        </p>
+        <form method="post"
+              id="quiz-form"
+              class="crud-form space-y-6"
+              enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                {% if field.is_hidden %}{{ field }}{{ field.errors }}{% else %}
+                    <div>
+                        {{ field.errors }}
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.help_text %}<p class="helptext">{{ field.help_text }}</p>{% endif %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+            <input type="hidden" name="questions_json" id="questions-json" value="" />
+            <div class="rounded-lg border border-void-500/30 bg-void-900/60 p-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-xs font-tiny5 uppercase tracking-widest text-magenta-400 glow-magenta">Preguntas del quiz</span>
+                    <button type="button"
+                            id="add-question"
+                            class="btn-arcade pixel-corners-sm text-xs">Añadir pregunta</button>
+                </div>
+                <div id="quiz-builder" class="mt-5 space-y-4"></div>
+                <p class="mt-4 text-sm text-cyber-300" data-quiz-maximum></p>
+                <p class="mt-4 text-ui-caption uppercase tracking-widest text-void-500">Cada pregunta admite imagen, video, archivo descargable y una o varias respuestas correctas.</p>
+            </div>
+            <div class="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-end">
+                <a href="{{ course.get_manage_url }}"
+                   class="btn-ghost pixel-corners-sm text-sm">Cancelar</a>
+                <button type="submit" class="btn-arcade pixel-corners">Guardar quiz</button>
+            </div>
+        </form>
+    </div>
+{% endblock crud_body %}
+{% block app_content %}
+    {{ block.super }}
+    {{ quiz_questions|default:"[]"|json_script:"quiz-initial-data" }}
+{% endblock app_content %}

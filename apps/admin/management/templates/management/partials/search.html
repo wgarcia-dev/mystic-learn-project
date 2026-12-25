@@ -1,0 +1,13 @@
+<form method="get" action="{{ request.path }}#{{ section_id }}" class="admin-search" data-panel-search role="search" aria-label="{{ label }}">
+    <label for="{{ name }}">{{ label }}</label>
+    <div class="admin-search__controls">
+        <div class="admin-search__field">
+            {% include "components/icon.html" with name="search" decorative=True only %}
+            <input id="{{ name }}" name="{{ name }}" value="{{ value }}" type="search" maxlength="100"
+                   class="arcade-input" placeholder="{{ placeholder }}" />
+        </div>
+        <button type="submit" class="btn-ghost">Buscar</button>
+        <a href="{{ request.path }}#{{ section_id }}" class="btn-ghost" data-panel-clear>Limpiar</a>
+    </div>
+</form>
+<p class="admin-search__status" data-panel-status role="status"></p>

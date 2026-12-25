@@ -1,0 +1,33 @@
+{% extends "layouts/base_crud.html" %}
+
+{% load static %}
+
+{% block title_pag %}{% if object %}Editar nivel{% else %}Nuevo nivel{% endif %} | Mystic Learn{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon"
+          href="{% static 'courses/assets/images/modules/favicon-module-form.png' %}" />
+{% endblock favicon %}
+{% block crud_eyebrow %}Course builder{% endblock crud_eyebrow %}
+{% block crud_title %}
+    {% if object %}Editar nivel{% else %}Nuevo <span class="text-neon-400 glow-neon">nivel</span>{% endif %}
+{% endblock crud_title %}
+{% block crud_body %}
+    <div class="card-arcade pixel-corners p-6 sm:p-10">
+        <form method="post" class="crud-form space-y-6">
+            {% csrf_token %}
+            {% for field in form %}
+                <div {% if field.name == "title" %}class="max-w-md"{% endif %}>
+                    {{ field.errors }}
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.help_text %}<p class="helptext">{{ field.help_text }}</p>{% endif %}
+                </div>
+            {% endfor %}
+            <div class="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-end">
+                <a href="{{ course.get_manage_url }}"
+                   class="btn-ghost pixel-corners-sm text-sm">Cancelar</a>
+                <button type="submit" class="btn-arcade pixel-corners">Guardar nivel</button>
+            </div>
+        </form>
+    </div>
+{% endblock crud_body %}

@@ -1,0 +1,35 @@
+{% load pagination %}
+
+{% if page_obj and page_obj.paginator.num_pages > 1 %}
+    {% page_window page_obj as page_numbers %}
+    <nav class="mt-8 flex flex-col items-center gap-3" aria-label="Paginación">
+        <p class="text-ui-caption text-void-300" aria-live="polite">
+            Mostrando {{ page_obj.start_index }}–{{ page_obj.end_index }} de {{ page_obj.paginator.count }} resultados
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+            {% if page_obj.has_previous %}
+                <a class="btn-ghost pixel-corners-sm text-xs"
+                   href="{% page_href request page_obj.previous_page_number page_param query_keys page_anchor %}"
+                   rel="prev">Anterior</a>
+            {% endif %}
+            {% for number in page_numbers %}
+                {% if number %}
+                    {% if number == page_obj.number %}
+                        <span class="btn-primary pixel-corners-sm px-3 py-2 text-xs" aria-current="page" aria-label="Página {{ number }}">{{ number }}</span>
+                    {% else %}
+                        <a class="btn-ghost pixel-corners-sm px-3 py-2 text-xs"
+                           href="{% page_href request number page_param query_keys page_anchor %}"
+                           aria-label="Ir a la página {{ number }}">{{ number }}</a>
+                    {% endif %}
+                {% else %}
+                    <span class="px-1 text-void-400" aria-hidden="true">…</span>
+                {% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}
+                <a class="btn-ghost pixel-corners-sm text-xs"
+                   href="{% page_href request page_obj.next_page_number page_param query_keys page_anchor %}"
+                   rel="next">Siguiente</a>
+            {% endif %}
+        </div>
+    </nav>
+{% endif %}

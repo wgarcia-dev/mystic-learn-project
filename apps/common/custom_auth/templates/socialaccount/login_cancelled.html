@@ -1,0 +1,21 @@
+{% extends "layouts/base_auth_google.html" %}
+
+{% load static %}
+
+{% block title_pag %}Acceso cancelado | Mystic Learn{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon"
+          href="{% static 'custom_auth/assets/images/socialaccount/favicon-auth-cancelled.png' %}" />
+{% endblock favicon %}
+{% block auth_status %}cancelado{% endblock auth_status %}
+{% block auth_eyebrow %}Acceso cancelado{% endblock auth_eyebrow %}
+{% block auth_title %}Partida <span class="text-gold-400 glow-gold">cancelada</span>{% endblock auth_title %}
+{% block auth_message %}
+    Decidiste cancelar el inicio de sesión con tu cuenta de Google. Si fue un error, puedes volver a intentarlo cuando quieras.
+{% endblock auth_message %}
+{% block auth_actions %}
+    <a href="{% url 'custom_auth:login' %}"
+       class="btn-arcade pixel-corners w-full sm:w-auto">Iniciar sesión de nuevo</a>
+    <a href="{% url 'core:index' %}"
+       class="btn-ghost pixel-corners w-full sm:w-auto">Ir al inicio</a>
+{% endblock auth_actions %}

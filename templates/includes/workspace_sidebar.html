@@ -1,0 +1,58 @@
+<div class="academy-nav">
+    <nav aria-label="Navegación principal">
+        {% url 'courses:course_list' as course_list_url %}
+        {% url 'management:admin_dashboard' as admin_dashboard_url %}
+        {% url 'courses:instructor_dashboard' as instructor_dashboard_url %}
+        {% url 'courses:course_create' as course_create_url %}
+        {% url 'certificates:certificate_list' as certificates_url %}
+        {% url 'billing:invoice_list' as invoices_url %}
+        {% url 'progress:student_dashboard' as student_dashboard_url %}
+        {% url 'progress:leaderboard' as leaderboard_url %}
+        <a href="{{ course_list_url }}"
+           class="site-nav__link"
+           {% if request.path == course_list_url %}aria-current="page"{% endif %}>
+                {% include "components/icon.html" with name="grid" decorative=True icon_class="campus-nav-icon" only %} Catálogo</a>
+        {% if request.user.is_authenticated %}
+            {% if request.user.is_admin_user %}
+                <a href="{{ admin_dashboard_url }}"
+                   class="site-nav__link"
+                   {% if admin_dashboard_url in request.path %}aria-current="page"{% endif %}>
+                {% include "components/icon.html" with name="grid" decorative=True icon_class="campus-nav-icon" only %} Administración</a>
+            {% elif request.user.is_instructor_user or request.user.role == "assistant" %}
+                <a href="{{ instructor_dashboard_url }}"
+                   class="site-nav__link"
+                   {% if instructor_dashboard_url in request.path %}aria-current="page"{% endif %}>
+                {% include "components/icon.html" with name="grid" decorative=True icon_class="campus-nav-icon" only %} 
+                    Panel docente
+                </a>
+            {% endif %}
+            {% if request.user.role == "student" %}
+                <a href="{{ student_dashboard_url }}"
+                   class="site-nav__link"
+                   {% if student_dashboard_url in request.path %}aria-current="page"{% endif %}>
+                {% include "components/icon.html" with name="forward" decorative=True icon_class="campus-nav-icon" only %} Mi aprendizaje</a>
+                <a href="{{ leaderboard_url }}"
+                   class="site-nav__link"
+                   {% if leaderboard_url in request.path %}aria-current="page"{% endif %}>
+                {% include "components/icon.html" with name="star" decorative=True icon_class="campus-nav-icon" only %} Ranking</a>
+                <a href="{{ invoices_url }}"
+                   class="site-nav__link"
+                   {% if invoices_url in request.path %}aria-current="page"{% endif %}>
+                {% include "components/icon.html" with name="coin" decorative=True icon_class="campus-nav-icon" only %} Comprobantes</a>
+            {% endif %}
+            {% if request.user.is_instructor_user and not request.user.is_admin_user %}
+                <a href="{{ course_create_url }}"
+                   class="site-nav__link"
+                   {% if course_create_url in request.path %}aria-current="page"{% endif %}>
+                {% include "components/icon.html" with name="add" decorative=True icon_class="campus-nav-icon" only %} Crear curso</a>
+            {% endif %}
+            {% if request.user.role == "student" %}
+                <a href="{{ certificates_url }}"
+                   class="site-nav__link"
+                   {% if certificates_url in request.path %}aria-current="page"{% endif %}>
+                {% include "components/icon.html" with name="success" decorative=True icon_class="campus-nav-icon" only %} Certificados</a>
+            {% endif %}
+        {% endif %}
+
+    </nav>
+</div>

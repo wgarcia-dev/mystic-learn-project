@@ -1,0 +1,7 @@
+Hola {{ name }},
+
+Te informamos que administración ha eliminado tu cuenta {{ username }} de Mystic Learn.
+
+Motivo: {{ reason }}
+
+Si necesitas aclaraciones, responde a este correo. Gracias por haber formado parte de nuestra comunidad.

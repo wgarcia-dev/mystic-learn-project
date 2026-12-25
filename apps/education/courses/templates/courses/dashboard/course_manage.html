@@ -1,0 +1,147 @@
+{% extends "layouts/base_courses.html" %}
+
+{% load static %}
+{% load markdown_extras %}
+
+{% block title_pag %}Estructurar {{ course.title }} | Mystic Learn{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon"
+          href="{% static 'courses/assets/images/dashboard/favicon-course_manage.png' %}" />
+{% endblock favicon %}
+{% block scripts %}
+    {{ block.super }}
+    <script src="{% static 'courses/js/course-status.js' %}" defer></script>
+    <script src="{% static 'vendor/sortablejs/Sortable.min.js' %}" defer></script>
+    <script src="{% static 'courses/js/lesson-builder.js' %}" defer></script>
+{% endblock scripts %}
+{% block app_content %}
+    <section class="course-management">
+        <div class="absolute inset-0 grid-bg"></div>
+        <div class="learn-shell course-management__shell">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <a href="{% url 'courses:instructor_dashboard' %}"
+                       class="inline-flex items-center gap-2 text-ui-caption font-tiny5 uppercase tracking-widest text-void-400 transition hover:text-neon-400">
+                        <span>{% include "components/icon.html" with name="back" decorative=True icon_class="inline-block h-4 w-4" only %}</span> Panel docente
+                    </a>
+                    <h1 class="mt-3 font-tiny5 text-3xl sm:text-4xl uppercase tracking-wide text-white">Contenido de {{ course.title }}</h1>
+                </div>
+                <div class="flex flex-wrap items-center gap-3" data-course-status>
+                    <a href="{{ course.get_analytics_url }}"
+                       class="btn-ghost pixel-corners-sm text-ui-caption">Estadísticas</a>
+                    <a href="{{ course.get_update_url }}?next={{ request.path|urlencode }}"
+                       class="btn-ghost pixel-corners-sm text-ui-caption">Editar ficha</a>
+                    {% include "courses/partials/course_status_form.html" %}
+                    <span class="course-management__status" data-course-status-label>
+                        {% if course.is_active %}Curso activo{% else %}Curso en mantenimiento{% endif %}
+                    </span>
+                </div>
+            </div>
+            <div class="course-management__outline"
+                 id="modules-list"
+                 data-module-reorder-url="{{ course.get_module_reorder_url }}"
+                 data-module-offset="{{ modules.start_index|default:1|add:'-1' }}">
+                <p class="sr-only" data-reorder-status role="status" aria-live="polite"></p>
+                <div class="course-management__toolbar">
+                    <p>{% include "components/icon.html" with name="drag" decorative=True icon_class="h-5 w-5 shrink-0" only %} Arrastra los controles para reordenar niveles y lecciones.</p>
+                    <a href="{{ course.get_module_create_url }}" class="learn-button learn-button--primary">
+                        {% include "components/icon.html" with name="add" decorative=True only %} Añadir nivel
+                    </a>
+                </div>
+                <div class="space-y-4" data-module-sortable>
+                    {% for module in modules %}
+                        <div class="card-arcade card-arcade-no-hover pixel-corners overflow-hidden"
+                             data-module-id="{{ module.pk }}">
+                            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-void-500/30 bg-void-800/60 px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div>
+                                        <h2 class="font-tiny5 text-xl uppercase tracking-wide text-white">{{ module.title }}</h2>
+                                        {% if module.description %}
+                                            <div class="text-ui-caption text-void-400 markdown-body">{{ module.description|markdown }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <button type="button"
+                                            class="drag-handle module-drag-handle"
+                                            aria-label="Ordenar módulo {{ module.title }}"
+                                            title="Arrastrar para ordenar">
+                                        {% include "components/icon.html" with name="drag" decorative=True icon_class="h-5 w-5" only %}
+                                    </button>
+                                    <a href="{{ module.get_update_url }}"
+                                       class="btn-ghost pixel-corners-sm text-ui-caption">Editar</a>
+                                    <a href="{{ module.get_delete_url }}"
+                                       class="btn-danger pixel-corners-sm text-ui-caption">Eliminar</a>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                {% if module.lessons.all %}
+                                    <ul class="divide-y divide-void-500/20"
+                                        data-contents-module="{{ module.pk }}"
+                                        data-reorder-url="{{ module.get_content_reorder_url }}">
+                                        {% for lesson in module.lessons.all %}
+                                            <li class="flex flex-wrap items-center justify-between gap-3 py-3"
+                                                data-content-id="{{ lesson.pk }}">
+                                                <div class="flex items-center gap-3">
+                                                    <button type="button"
+                                                            class="lesson-drag-handle drag-handle"
+                                                            aria-label="Ordenar lección {{ lesson.title }}"
+                                                            title="Arrastrar para ordenar">
+                                                        {% include "components/icon.html" with name="drag" decorative=True icon_class="h-4 w-4" only %}
+                                                    </button>
+                                                    <div>
+                                                        <p class="text-sm font-semibold text-void-100"
+                                                           data-lesson-title>{{ lesson.title }}</p>
+                                                        <p class="text-ui-caption uppercase tracking-widest text-void-500">{{ lesson.blocks.count }} bloques</p>
+                                                    </div>
+                                                </div>
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    {% with first_block=lesson.blocks.first %}{% if first_block %}<a href="{{ first_block.get_preview_url }}"
+   target="_blank"
+   class="btn-ghost pixel-corners-sm text-ui-caption"
+   title="Previsualizar lección">Vista previa</a>{% endif %}{% endwith %}
+                                                    <a href="{{ lesson.get_editor_url }}"
+                                                       class="btn-arcade pixel-corners-sm text-ui-caption">Editar bloques</a>
+                                                    <form method="post"
+                                                          action="{{ lesson.get_delete_url }}"
+                                                          data-confirm-message="Eliminar esta lección y todos sus bloques?"
+                                                          class="inline">
+                                                        {% csrf_token %}
+                                                        <input type="hidden"
+                                                               name="next"
+                                                               value="{{ course.get_manage_url }}" />
+                                                        <button type="submit"
+                                                                data-confirm-delete="esta lección y todos sus bloques"
+                                                                class="btn-danger pixel-corners-sm text-ui-caption">Eliminar</button>
+                                                    </form>
+                                                </div>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <p class="text-sm italic text-void-500">Este nivel aún no tiene lecciones.</p>
+                                {% endif %}
+                                <form method="post"
+                                      action="{{ module.get_lesson_create_url }}"
+                                      class="mt-5">
+                                    {% csrf_token %}
+                                    <input type="hidden"
+                                           name="title"
+                                           value="Nueva lección" /><input type="hidden" name="next" value="editor" />
+                                    <button type="submit"
+                                            class="btn-arcade">Crear lección por bloques</button>
+                                </form>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="card-arcade pixel-corners p-12 text-center">
+                            <p class="font-tiny5 text-2xl uppercase tracking-widest text-magenta-400 glow-magenta">SIN NIVELES</p>
+                            <p class="mt-3 text-sm text-void-400">Construye el primer nivel de tu curso.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+                {% include "components/pagination.html" with page_obj=modules page_param="module_page" %}
+            </div>
+        </div>
+    </section>
+{% endblock app_content %}

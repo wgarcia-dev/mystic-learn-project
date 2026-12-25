@@ -1,0 +1,62 @@
+{% extends "layouts/base_courses.html" %}
+
+{% load static %}
+
+{% block js_libraries %}
+    {{ block.super }}
+    <script src="{% static 'js/image-upload.js' %}" defer></script>
+    <script src="{% static 'js/textarea-autosize.js' %}" defer></script>
+{% endblock js_libraries %}
+{% block styles %}
+    <link rel="stylesheet"
+          href="{% static 'courses/vendor/easymde/easymde.min.css' %}" />
+{% endblock styles %}
+{% block scripts %}
+    {{ block.super }}
+    <script src="{% static 'courses/vendor/easymde/easymde.min.js' %}"></script>
+    <script src="{% static 'courses/js/markdown.js' %}"></script>
+{% endblock scripts %}
+{% block app_content %}
+    <section class="campus-editor">
+        <div class="learn-shell campus-form-layout">
+            <header class="campus-form-heading">
+                {% if content %}
+                    <a href="{{ content.module.course.get_manage_url }}"
+                       class="inline-flex items-center gap-2 text-xs font-tiny5 uppercase tracking-widest text-void-400 transition hover:text-neon-400">
+                        <span>
+                            {% include "components/icon.html" with name="back" decorative=True icon_class="inline-block h-4 w-4" only %}
+                        </span> Volver
+                    </a>
+                {% elif module %}
+                    <a href="{{ module.course.get_manage_url }}"
+                       class="inline-flex items-center gap-2 text-xs font-tiny5 uppercase tracking-widest text-void-400 transition hover:text-neon-400">
+                        <span>
+                            {% include "components/icon.html" with name="back" decorative=True icon_class="inline-block h-4 w-4" only %}
+                        </span> Volver
+                    </a>
+                {% elif course %}
+                    <a href="{{ course.get_absolute_url }}"
+                       class="inline-flex items-center gap-2 text-xs font-tiny5 uppercase tracking-widest text-void-400 transition hover:text-neon-400">
+                        <span>
+                            {% include "components/icon.html" with name="back" decorative=True icon_class="inline-block h-4 w-4" only %}
+                        </span> Volver
+                    </a>
+                {% else %}
+                    <a href="{% url 'courses:course_list' %}"
+                       class="inline-flex items-center gap-2 text-xs font-tiny5 uppercase tracking-widest text-void-400 transition hover:text-neon-400">
+                        <span>
+                            {% include "components/icon.html" with name="back" decorative=True icon_class="inline-block h-4 w-4" only %}
+                        </span> Volver
+                    </a>
+                {% endif %}
+                <h1 class="text-white">
+                    {% block crud_title %}Consola{% endblock crud_title %}
+                </h1>
+            </header>
+            <div class="workspace-form__body">
+                {% block crud_body %}
+                {% endblock crud_body %}
+            </div>
+        </div>
+    </section>
+{% endblock app_content %}

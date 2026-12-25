@@ -1,0 +1,32 @@
+<li data-category-row
+    data-category-id="{{ category.pk }}">
+     <div class="admin-category-row">
+        <form method="post"
+              action="{{ category.get_rename_url }}"
+              data-category-rename-form
+              class="flex min-w-0 flex-1 items-center gap-2">
+            {% csrf_token %}
+            <input type="hidden" name="name" value="{{ category.name }}" />
+            <span class="min-w-0 flex-1 cursor-text truncate rounded px-1 py-0.5 text-sm text-void-300 focus:bg-void-800 focus:outline-none focus:ring-2 focus:ring-neon-500"
+                   aria-label="Nombre de la categoría {{ category.name }}"
+                  data-category-name>{{ category.name }}</span>
+            <button type="button"
+                    class="btn-ghost pixel-corners-sm text-xs"
+                    data-category-edit
+                    aria-label="Editar categoría {{ category.name }}">
+                {% include "components/icon.html" with name="edit" decorative=True icon_class="inline-block h-4 w-4" only %}
+            </button>
+        </form>
+        <form method="post"
+              action="{{ category.get_delete_url }}"
+              data-category-delete-form
+              class="inline">
+            {% csrf_token %}
+            <button type="submit"
+                    class="btn-ghost pixel-corners-sm text-xs text-danger-500"
+                    aria-label="Eliminar categoría {{ category.name }}">
+                {% include "components/icon.html" with name="error" decorative=True icon_class="inline-block h-4 w-4" only %}
+            </button>
+        </form>
+    </div>
+</li>

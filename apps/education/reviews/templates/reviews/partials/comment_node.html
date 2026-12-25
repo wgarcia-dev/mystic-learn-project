@@ -1,0 +1,82 @@
+{% load reviews_extras %}
+
+<article id="comment-{{ comment.pk }}"
+         data-comment-id="{{ comment.pk }}"
+         data-comment-depth="{{ depth }}"
+         class="comment-node
+                {% if depth == 0 %}card-arcade pixel-corners p-5{% else %}comment-node--reply mt-4{% endif %}">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="flex min-w-0 items-center gap-3">
+            {% if comment.user.profile.avatar %}
+                <img src="{{ comment.user.profile.avatar.url }}"
+                     alt="Avatar de {{ comment.user.username }}"
+                     class="h-10 w-10 shrink-0 rounded-full object-cover" />
+            {% else %}
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-cyber-600 to-neon-500 text-sm text-void-950 font-tiny5"
+                      aria-hidden="true">{{ comment.user.username|slice:":2"|upper }}</span>
+            {% endif %}
+            <div class="min-w-0">
+                <p class="truncate font-tiny5 text-sm uppercase tracking-widest text-white">{{ comment.user.get_full_name|default:comment.user.username }}</p>
+                {% if comment.rating %}
+                    <span class="heart-display inline-flex"
+                          aria-label="{{ comment.rating }} de 5">
+                        {% for filled in comment.rating|heart_slots %}
+                            <span class="{% if filled %}on{% else %}off{% endif %}">
+                                {% include "components/icon.html" with name="heart" decorative=True icon_class="h-4 w-4" only %}
+                            </span>
+                        {% endfor %}
+                    </span>
+                {% elif comment.user.is_superuser %}
+                    <span class="comment-role">Superadministrador</span>
+                {% elif comment.user.is_admin_user %}
+                    <span class="comment-role">Administrador</span>
+                {% elif comment.user_id == course.owner_id %}
+                    <span class="text-ui-caption uppercase tracking-widest text-cyber-400">Instructor</span>
+                {% else %}
+                    <span class="text-ui-caption uppercase tracking-widest text-cyber-400">{{ comment.user.get_role_display }}</span>
+                {% endif %}
+            </div>
+        </div>
+        {% if comment.can_delete %}
+            <form method="post"
+                  action="{{ comment.get_delete_url }}"
+                  data-comment-delete>
+                {% csrf_token %}
+                <button type="submit"
+                        class="btn-danger pixel-corners-sm text-ui-caption">Eliminar</button>
+            </form>
+        {% endif %}
+    </div>
+    {% if comment.comment %}<p class="mt-3 text-base leading-7 text-void-200">{{ comment.comment|linebreaksbr }}</p>{% endif %}
+    {% if can_reply_reviews %}
+        <details class="comment-reply">
+            <summary>{% include "components/icon.html" with name="reply" decorative=True icon_class="h-4 w-4" only %} Responder</summary>
+            <form id="reply-form-{{ comment.pk }}" method="post"
+                  action="{{ course.get_reviews_create_url }}"
+                  class="comment-reply__form"
+                  data-comment-form>
+                {% csrf_token %}
+                <input type="hidden" name="parent_id" value="{{ comment.pk }}" />
+                {% if comment.lesson_id %}
+                    <input type="hidden" name="lesson_id" value="{{ comment.lesson_id }}" />
+                {% endif %}
+                <label for="reply-{{ comment.pk }}"
+                       class="sr-only">Responder a {{ comment.user.username }}</label>
+                <input id="reply-{{ comment.pk }}"
+                       name="comment"
+                       required
+                       maxlength="2000"
+                       placeholder="Escribe una respuesta..."
+                       class="comment-input min-w-0 flex-1 px-3 py-2 text-base" />
+                <button type="submit" class="learn-button learn-button--primary">Publicar respuesta</button>
+            </form>
+        </details>
+    {% endif %}
+    <div data-children-for="{{ comment.pk }}" aria-live="polite">
+        {% with next_depth=depth|add:"1" %}
+            {% for child in comment.thread_children %}
+                {% include "reviews/partials/comment_node.html" with comment=child depth=next_depth %}
+            {% endfor %}
+        {% endwith %}
+    </div>
+</article>

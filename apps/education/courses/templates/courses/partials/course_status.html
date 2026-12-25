@@ -1,0 +1,6 @@
+<div class="my-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-cyber-500/30 bg-void-900 p-4"
+     data-course-status>
+    <p class="text-sm text-cyber-300"
+       data-course-status-label>{% if course.is_active %}Curso activo{% else %}Curso en mantenimiento{% endif %}</p>
+    {% include "courses/partials/course_status_form.html" %}
+</div>

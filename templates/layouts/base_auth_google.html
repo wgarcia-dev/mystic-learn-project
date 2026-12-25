@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title_pag %}Google | Mystic Learn{% endblock title_pag %}
+{% block body_attributes %} class="learning-auth"{% endblock body_attributes %}
+{% block content %}
+    <main id="main-content" tabindex="-1" class="campus-auth campus-auth--provider">
+        <div class="campus-auth__sheet">
+            <a href="{% url 'core:index' %}" class="campus-auth__brand">
+                <img src="{% static 'assets/logo/logo-page.png' %}" width="669" height="269" alt="Mystic Learn" />
+            </a>
+            <article class="campus-provider">
+                <div class="campus-provider-icon">
+                    {% block auth_icon %}
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             aria-hidden="true"
+                             viewBox="0 0 48 48">
+                            <path fill="#ffc107" d="M43.6 20.1H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9" />
+                            <path fill="#ff3d00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7" />
+                            <path fill="#4caf50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5c3.3 6.6 10 11 17.8 11" />
+                            <path fill="#1976d2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.5l6.2 5.2C37.2 36.1 44 34.1 44 24c0-1.3-.1-2.6-.4-3.9" />
+                        </svg>
+                    {% endblock auth_icon %}
+                </div>
+                <h1 class="mt-4 font-tiny5 text-3xl uppercase tracking-wide text-white">
+                    {% block auth_title %}Estado de conexión{% endblock auth_title %}
+                </h1>
+                <p class="mt-4 max-w-sm text-sm leading-7 text-void-300">
+                    {% block auth_message %}Estamos gestionando tu conexión con Google.{% endblock auth_message %}
+                </p>
+                {% block auth_detail %}
+                {% endblock auth_detail %}
+                <div class="mt-8 flex w-full flex-col items-center gap-3 sm:flex-row sm:justify-center">
+                    {% block auth_actions %}
+                    {% endblock auth_actions %}
+                </div>
+            </article>
+        </div>
+    </main>
+{% endblock content %}

@@ -1,0 +1,38 @@
+{% extends "layouts/base_crud.html" %}
+
+{% load static %}
+
+{% block title_pag %}Crear curso | Mystic Learn{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon"
+          href="{% static 'courses/assets/images/crud/favicon-create-course.png' %}" />
+{% endblock favicon %}
+{% block crud_eyebrow %}New cartridge{% endblock crud_eyebrow %}
+{% block crud_title %}Crear <span class="text-neon-400 glow-neon">curso</span>{% endblock crud_title %}
+{% block crud_body %}
+    <div class="card-arcade card-arcade-no-hover pixel-corners p-6 sm:p-10">
+        <form method="post"
+              enctype="multipart/form-data"
+              id="course-form"
+              class="crud-form space-y-6">
+            {% csrf_token %}
+            {% for field in form %}
+                <div>
+                    {% if field.name == "image" %}
+                        {% include "components/upload_dropzone.html" with field=field label="Portada del curso" alt_text="Vista previa de portada" %}
+                    {% else %}
+                        {{ field.errors }}
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.help_text %}<p class="helptext">{{ field.help_text }}</p>{% endif %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <div class="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-end">
+                <a href="{% url 'courses:course_list' %}"
+                   class="btn-ghost pixel-corners-sm text-sm">Cancelar</a>
+                <button type="submit" class="btn-arcade pixel-corners">Publicar curso</button>
+            </div>
+        </form>
+    </div>
+{% endblock crud_body %}

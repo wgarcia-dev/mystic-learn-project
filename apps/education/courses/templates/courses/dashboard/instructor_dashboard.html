@@ -1,0 +1,137 @@
+{% extends "layouts/base_courses.html" %}
+
+{% load static %}
+
+{% block title_pag %}Panel docente | Mystic Learn{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon"
+          href="{% static 'courses/assets/images/dashboard/favicon-instructor-dashboard.png' %}" />
+{% endblock favicon %}
+{% block scripts %}{{ block.super }}<script src="{% static 'courses/js/course-status.js' %}"
+        defer></script>{% endblock %}
+{% block app_content %}
+    <section class="relative overflow-hidden bg-void-950">
+        <div class="absolute inset-0 grid-bg"></div>
+        <div class="absolute -top-20 left-1/4 h-80 w-80 rounded-full bg-neon-500/10 blur-3xl"></div>
+        <div class="absolute bottom-0 right-0 h-72 w-72 rounded-full bg-cyber-500/10 blur-3xl"></div>
+        <div class="learn-shell learn-content">
+            <div class="campus-dashboard-title">
+                {% include "components/section_header.html" with title="Panel docente" subtitle="Gestiona tus cursos, niveles y lecciones." %}
+                <a href="{% url 'courses:course_create' %}"
+                   class="btn-arcade pixel-corners">Crear curso</a>
+            </div>
+            <nav class="workspace-jump" aria-label="Secciones del panel docente">
+                <a href="#teacher-courses">Mis cursos</a>
+                <a href="#teacher-metrics">Resumen docente</a>
+            </nav>
+            {% if request.user.role == "assistant" %}
+                <div class="mt-12">
+                    <span class="eyebrow">Cursos donde colaboras</span>
+                    <div class="mt-6 space-y-4">
+                        {% for course in assisted_courses %}
+                            <div class="card-arcade pixel-corners p-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                                <div class="flex items-center gap-4">
+                                    <div class="flex h-12 w-12 items-center justify-center border border-cyber-500/50 bg-cyber-500/10 font-tiny5 text-lg text-cyber-400 glow-cyan">
+                                        {% include "components/icon.html" with name="diamond" decorative=True icon_class="inline-block h-4 w-4" only %}
+                                    </div>
+                                    <div>
+                                        <h3 class="font-tiny5 text-lg uppercase tracking-wide text-white">{{ course.title }}</h3>
+                                        <p class="mt-0.5 text-xs uppercase tracking-widest text-void-400">Ayudante - {{ course.modules.count }} niveles</p>
+                                    </div>
+                                </div>
+                                <a href="{{ course.get_absolute_url }}#community"
+                                   class="btn-ghost pixel-corners-sm text-xs">Abrir comunidad</a>
+                            </div>
+                        {% empty %}
+                            {% include "components/empty_state.html" with title="SIN MISIONES" message="Un instructor te asignará como ayudante de sus cursos." accent="cyan" %}
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+            <section id="teacher-courses" class="mt-8" aria-labelledby="teacher-courses-title">
+                <h2 id="teacher-courses-title" class="learn-section-title">Mis cursos</h2>
+                <div class="mt-6 space-y-4">
+                    {% for course in courses %}
+                        <div class="animate-in">
+                            <div class="card-arcade campus-teacher-row p-5">
+                                <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                                    <div class="flex items-center gap-4">
+                                        <div class="campus-teacher-row__cover" aria-hidden="true">
+                                            {% if course.image %}
+                                                <img src="{{ course.image.url }}" alt="" loading="lazy" />
+                                            {% else %}
+                                                {{ course.title|first|upper }}
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <h3 class="font-tiny5 text-lg uppercase tracking-wide text-white">{{ course.title }}</h3>
+                                            <p class="mt-0.5 text-xs uppercase tracking-widest text-void-400">
+                                                {{ course.enroll_count }} inscritos · {% if request.user.role != "assistant" %}{{ course.revenue }} coins - {% endif %}{{ course.module_count }} niveles
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-wrap gap-3" data-course-status>
+                                        <a href="{{ course.get_absolute_url }}"
+                                           class="btn-ghost pixel-corners-sm text-xs">Ver</a>
+                                        {% if request.user.role != "assistant" %}
+                                            <a href="{{ course.get_analytics_url }}"
+                                               class="btn-ghost pixel-corners-sm text-xs">Estadísticas</a>
+                                            <a href="{{ course.get_manage_url }}"
+                                               class="btn-arcade pixel-corners-sm text-xs">Gestionar curso</a>
+                                            {% include "courses/partials/course_status_form.html" %}
+                                        {% else %}
+                                            <a href="{{ course.get_absolute_url }}#community"
+                                               class="btn-arcade pixel-corners-sm text-xs">Moderar</a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="flex flex-col gap-1 text-ui-caption uppercase tracking-widest text-void-400 font-tiny5 sm:flex-row sm:items-center sm:justify-between">
+                                        <span>Finalización</span>
+                                        <span class="sm:text-right">{% if course.enroll_count %}{{ course.completed_students }} de {{ course.enroll_count }} estudiantes completaron ({{ course.completion_rate }}%){% else %}Aún no hay estudiantes inscritos{% endif %}</span>
+                                    </div>
+                                    <div class="mt-1.5 h-2.5 w-full overflow-hidden border border-void-500/40 bg-void-800">
+                                        <div class="h-full bg-neon-500"
+                                             style="width: {{ course.completion_rate }}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        {% url 'courses:course_create' as create_url %}
+                        {% include "components/empty_state.html" with title="Aún no tienes cursos" message="Crea un curso para añadir módulos y lecciones." accent="magenta" cta_url=create_url cta_label="Crear curso" %}
+                    {% endfor %}
+                </div>
+                {% include "components/pagination.html" with page_obj=course_page page_param="page" %}
+            </section>
+            <section id="teacher-metrics" class="mt-12" aria-labelledby="teacher-metrics-title">
+                <h2 id="teacher-metrics-title" class="learn-section-title">Resumen docente</h2>
+                <div class="workspace-metrics">
+                    <div class="animate-fade-in">
+                        {% include "components/stat_card.html" with value=total_courses label="Cursos totales" accent="neon" %}
+                    </div>
+                    <div class="animate-fade-in">
+                        {% include "components/stat_card.html" with value=total_students label="Estudiantes inscritos" accent="cyan" %}
+                    </div>
+                    <div class="animate-fade-in">
+                        {% include "components/stat_card.html" with value=total_lessons label="Lecciones publicadas" accent="magenta" %}
+                    </div>
+                    {% if request.user.role != "assistant" %}
+                        <div class="animate-fade-in">
+                            {% include "components/stat_card.html" with value=total_revenue|floatformat:2 label="Ingresos estimados" accent="gold" %}
+                        </div>
+                    {% endif %}
+                    <div class="animate-fade-in">
+                        {% include "components/stat_card.html" with value=completed_pass label="Estudiantes que completaron el curso" accent="neon" %}
+                    </div>
+                    <div class="animate-fade-in">
+                        {% include "components/stat_card.html" with value=assistant_count label="Ayudantes asignados" accent="cyan" %}
+                    </div>
+                    <div class="animate-fade-in">
+                        {% include "components/stat_card.html" with value=active_courses label="Cursos activos" accent="magenta" %}
+                    </div>
+                </div>
+            </section>
+        </div>
+    </section>
+{% endblock app_content %}

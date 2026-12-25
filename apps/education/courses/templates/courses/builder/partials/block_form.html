@@ -1,0 +1,42 @@
+<form method="post"
+      enctype="multipart/form-data"
+      action="{{ action_url }}"
+      data-block-form
+      class="crud-form block-form{% if block_type == 'quiz' %} block-form--quiz{% endif %}">
+    {% csrf_token %}
+    <header class="block-form__header">
+        <h2 id="block-form-title">{% if block %}Editar{% else %}Añadir{% endif %} {% if block_type == "title" %}título{% elif block_type == "text" %}texto{% elif block_type == "image" %}imagen{% elif block_type == "file" %}archivo{% elif block_type == "quiz" %}cuestionario{% else %}video{% endif %}</h2>
+    </header>
+    {{ form.non_field_errors }}
+    {% for field in form %}
+        {% if field.is_hidden %}{{ field }}{{ field.errors }}{% else %}
+            <div data-form-field="{{ field.name }}">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.help_text %}<p class="helptext">{{ field.help_text }}</p>{% endif %}
+                {{ field.errors }}
+            </div>
+        {% endif %}
+    {% endfor %}
+    {% if block_type == "quiz" %}
+        <input type="hidden"
+               name="questions_json"
+               id="questions-json"
+               value="{{ questions_json }}" />
+         <div class="quiz-editor"
+             data-quiz-editor>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h3>Preguntas</h3>
+                <button type="button"
+                        id="add-question"
+                        class="learn-button">Añadir pregunta</button>
+            </div>
+            <p class="quiz-editor__total" data-quiz-maximum role="status"></p>
+            <div id="quiz-builder" class="quiz-editor__questions"></div>
+        </div>
+    {% endif %}
+    <div class="block-form__actions">
+        <button type="button" class="btn-ghost" data-block-form-cancel>Cancelar</button>
+        <button type="submit" class="btn-arcade">Guardar bloque</button>
+    </div>
+</form>

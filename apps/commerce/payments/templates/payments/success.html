@@ -1,0 +1,39 @@
+{% extends "layouts/base_courses.html" %}
+
+{% load static %}
+
+{% block title_pag %}{% if payment.status == "completed" %}Pago confirmado{% else %}Pago pendiente{% endif %} | Mystic Learn{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon" href="{% static 'payments/images/favicon-success.png' %}" />
+{% endblock favicon %}
+{% block scripts %}
+    {{ block.super }}
+    <script src="{% static 'payments/js/payment-status.js' %}" defer></script>
+{% endblock scripts %}
+{% block app_content %}
+    <section class="workspace-document workspace-document--narrow">
+        <article class="learn-panel transaction-card">
+            <header>
+                {% if payment.status == "completed" %}
+                    <h1>Pago confirmado</h1>
+                {% else %}
+                    <h1>Pago pendiente</h1>
+                    <p role="status" data-payment-status-url="{{ payment.get_status_url }}">
+                        Estamos confirmando tu pago automáticamente. No necesitas volver a pagar.
+                    </p>
+                {% endif %}
+            </header>
+            <dl class="transaction-summary">
+                <div><dt>Curso</dt><dd>{{ payment.course.title }}</dd></div>
+                <div><dt>Importe</dt><dd>{{ payment.amount }} coins</dd></div>
+                <div><dt>Estado</dt><dd>{{ payment.get_status_display }}</dd></div>
+            </dl>
+            <div class="learn-actions">
+                {% if payment.status == "completed" %}
+                    <a href="{{ course.get_absolute_url }}" class="learn-button learn-button--primary">Entrar al curso</a>
+                {% endif %}
+                <a href="{% url 'courses:course_list' %}" class="learn-button">Volver al catálogo</a>
+            </div>
+        </article>
+    </section>
+{% endblock app_content %}

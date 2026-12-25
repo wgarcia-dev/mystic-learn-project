@@ -1,0 +1,39 @@
+{% load markdown_extras %}
+
+<article class="builder-block card-arcade card-arcade-no-hover pixel-corners overflow-hidden"
+         data-block-id="{{ block.pk }}">
+        <div class="min-w-0 p-4 sm:p-5">
+            <header class="flex flex-wrap items-center gap-3 border-b border-void-500/30 pb-3">
+                <button type="button" data-drag-handle class="builder-block__handle drag-handle"
+                        aria-label="Mover bloque {{ block.item.title }}"
+                        title="Arrastra o pulsa Alt y las flechas para reordenar">
+                    {% include "components/icon.html" with name="drag" decorative=True icon_class="h-5 w-5" only %}
+                </button>
+                <span class="builder-block__kind">{% if block.content_type.model == "title" %}Título{% elif block.content_type.model == "text" %}Texto{% elif block.content_type.model == "image" %}Imagen{% elif block.content_type.model == "video" %}Video{% elif block.content_type.model == "file" %}Archivo{% else %}Cuestionario{% endif %}</span>
+                <div class="ml-auto flex flex-wrap items-center gap-2">
+                    <button type="button"
+                            data-edit-url="{{ block.get_update_url }}"
+                            class="btn-ghost min-h-10 px-4 py-2 text-ui-caption">Editar</button>
+                    <button type="button"
+                            data-delete-url="{{ block.get_delete_url }}"
+                            data-confirm-message="Eliminar este bloque?"
+                            class="btn-danger min-h-10 px-4 py-2 text-ui-caption">Eliminar</button>
+                </div>
+            </header>
+            <div class="mt-4">
+                {% if block.content_type.model == "title" %}<h2 class="font-tiny5 text-2xl text-white">{{ block.item.title|markdown_inline }}</h2>
+            {% elif block.content_type.model == "text" %}<div class="markdown-body">{{ block.item.content|markdown }}</div>
+            {% elif block.content_type.model == "image" %}
+                <div class="builder-block__image">
+                    <img src="{{ block.item.file.url }}"
+                         alt="{{ block.item.title }}"
+                         class="mx-auto max-h-[28rem] max-w-full object-contain" />
+                </div>
+            {% elif block.content_type.model == "video" %}
+                {% include "courses/partials/video.html" %}
+            {% elif block.content_type.model == "file" %}<p>{{ block.item.title }}</p>
+            {% elif block.content_type.model == "quiz" %}<p>{{ block.item.questions.count }} preguntas - {{ block.item.effective_maximum }} puntos</p><p class="mt-2 text-sm text-cyber-300">Mínimo para aprobar: {{ block.item.effective_minimum|floatformat:2 }} puntos</p>
+            {% endif %}
+        </div>
+    </div>
+</article>

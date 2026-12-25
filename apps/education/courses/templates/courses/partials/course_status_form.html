@@ -1,0 +1,12 @@
+<form method="post"
+      action="{{ course.get_status_url }}"
+      data-course-status-form>
+    <span class="sr-only"
+          data-course-status-label>{% if course.is_active %}Curso activo{% else %}Curso en mantenimiento{% endif %}</span>
+    {% csrf_token %}
+    <input type="hidden"
+           name="active"
+           value="{% if course.is_active %}false{% else %}true{% endif %}" />
+    <button type="submit"
+            class="btn-ghost pixel-corners-sm text-ui-caption">{% if course.is_active %}Pausar curso{% else %}Reactivar curso{% endif %}</button>
+</form>

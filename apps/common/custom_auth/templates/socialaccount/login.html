@@ -1,0 +1,15 @@
+{% extends "layouts/base_auth_google.html" %}
+
+{% block title_pag %}Acceso con {{ provider.name }} | Mystic Learn{% endblock title_pag %}
+{% block auth_title %}
+    {% if process == "connect" %}Conectar con {{ provider.name }}{% else %}Acceder con {{ provider.name }}{% endif %}
+{% endblock auth_title %}
+{% block auth_message %}
+    {% if process == "connect" %}Confirma que quieres vincular esta cuenta.{% else %}Continúa con tu cuenta de {{ provider.name }} para iniciar sesión.{% endif %}
+{% endblock auth_message %}
+{% block auth_actions %}
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="learn-button learn-button--primary">Continuar</button>
+    </form>
+{% endblock auth_actions %}

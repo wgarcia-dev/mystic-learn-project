@@ -1,0 +1,31 @@
+{% extends "layouts/base_courses.html" %}
+
+{% load static %}
+
+{% block title_pag %}Notificaciones | Mystic Learn{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon"
+          href="{% static 'courses/assets/images/favicon-lesson.png' %}" />
+{% endblock favicon %}
+{% block app_content %}
+    <section class="relative overflow-hidden bg-void-950">
+        <div class="absolute inset-0 grid-bg"></div>
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            {% if request.user.role == "student" and not request.user.is_superuser %}
+                {% include "components/section_header.html" with eyebrow="Tu bandeja" title="Notificaciones" subtitle="Respuestas, avances y logros de tus cursos." %}
+            {% elif request.user.role == "assistant" %}
+                {% include "components/section_header.html" with eyebrow="Ayudantía" title="Notificaciones" subtitle="Respuestas y novedades de los cursos que tienes asignados." %}
+            {% else %}
+                {% include "components/section_header.html" with eyebrow="Gestión de cursos" title="Notificaciones" subtitle="Respuestas de la comunidad y novedades de tu actividad en la plataforma." %}
+            {% endif %}
+            <div class="mt-10 space-y-3">
+                {% for notification in notifications %}
+                    {% include "notifications/notification_item.html" %}
+                {% empty %}
+                    {% include "components/empty_state.html" with title="BANDEJA VACÍA" message="Aún no tienes notificaciones. Los avisos de respuestas y logros aparecerán aquí." accent="cyan" %}
+                {% endfor %}
+            </div>
+            {% include "components/pagination.html" with page_obj=page_obj page_param="page" %}
+        </div>
+    </section>
+{% endblock app_content %}

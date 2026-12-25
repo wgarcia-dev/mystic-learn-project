@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block body_attributes %} class="learning-home"{% endblock body_attributes %}
+
+{% block title_pag %}Inicio | Mystic Learn{% endblock title_pag %}
+{% block interface_styles %}
+    <link rel="stylesheet" href="{% static 'core/css/landing.css' %}" />
+{% endblock interface_styles %}
+{% block scripts %}
+    <script src="{% static 'core/js/index.js' %}" defer></script>
+{% endblock scripts %}
+{% block favicon %}
+    <link rel="icon" href="{% static 'core/assets/images/index/favicon-index.png' %}" />
+{% endblock favicon %}
+{% block content %}
+    <header class="site-nav">
+        <div class="learn-shell site-nav__row">
+            <a href="{% url 'core:index' %}" class="site-nav__brand">
+                <img src="{% static 'assets/logo/logo-page.png' %}" width="669" height="269" alt="Mystic Learn" />
+            </a>
+            <nav class="site-nav__links" aria-label="Navegación principal">
+                {% include "core/landing_links.html" %}
+            </nav>
+            <a href="{% url 'custom_auth:login' %}" class="learn-button site-nav__sign-in">Iniciar sesión</a>
+            <button type="button" data-mobile-menu-toggle aria-controls="mobile-menu" aria-expanded="false"
+                    class="learn-button site-nav__toggle">
+                Menú
+            </button>
+        </div>
+        <nav id="mobile-menu" class="learn-shell site-nav__mobile" aria-label="Navegación móvil" hidden>
+            {% include "core/landing_links.html" %}
+            <a href="{% url 'custom_auth:login' %}">Iniciar sesión</a>
+        </nav>
+    </header>
+    <main id="main-content" tabindex="-1" class="learn-page landing">
+        <section class="learn-shell landing-hero" aria-labelledby="landing-title">
+            <div class="landing-hero__copy">
+                <h1 id="landing-title">Aprende haciendo. <span>Avanza a tu ritmo.</span></h1>
+                <p>Explora cursos, practica con proyectos y sigue tu progreso hasta completar cada curso.</p>
+                <div class="learn-actions">
+                    <a href="{% url 'courses:course_list' %}" class="learn-button learn-button--primary">Explorar cursos
+                        {% include "components/icon.html" with name="forward" decorative=True icon_class="landing-icon" only %}
+                    </a>
+                    <a href="#caracteristicas" class="learn-button">Cómo funciona</a>
+                </div>
+            </div>
+            <img class="landing-hero__art" src="{% static 'core/assets/images/index/learning-desk.webp' %}"
+                 srcset="{% static 'core/assets/images/index/learning-desk-small.webp' %} 640w, {% static 'core/assets/images/index/learning-desk.webp' %} 1280w"
+                 sizes="(min-width: 47rem) 52vw, 94vw" width="1280" height="853" alt="" fetchpriority="high" />
+        </section>
+        <section id="cursos" class="landing-band" aria-labelledby="public-courses">
+            <div class="learn-shell landing-section">
+                <header class="landing-section__header">
+                    <div>
+                        <h2 id="public-courses">Explora el catálogo</h2>
+                        <p>Encuentra un curso para empezar o dar el siguiente paso.</p>
+                    </div>
+                    <a class="landing-text-link" href="{% url 'courses:course_list' %}">
+                        Ver todos los cursos {% include "components/icon.html" with name="forward" decorative=True icon_class="landing-icon" only %}
+                    </a>
+                </header>
+                <ul class="landing-course-grid">
+                    {% for course in public_courses %}
+                        <li>
+                            <a class="landing-course" href="{{ course.get_absolute_url }}">
+                                <div class="landing-course__cover">
+                                    {% if course.image %}
+                                        <img src="{{ course.image.url }}" alt="" loading="lazy" decoding="async" />
+                                    {% else %}
+                                        <div class="landing-course__placeholder" aria-hidden="true">
+                                            <span class="course-mark">{{ course.title|first|upper }}</span>
+                                            {% include "core/icons/code.html" %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="landing-course__body">
+                                    <p>{{ course.get_level_display }}</p>
+                                    <h3>{{ course.title }}</h3>
+                                    <p>{{ course.owner.get_full_name|default:course.owner.username }}</p>
+                                </div>
+                            </a>
+                        </li>
+                    {% empty %}
+                        <li class="landing-course-empty">Todavía no hay cursos publicados.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+        <section id="caracteristicas" class="learn-shell landing-section landing-split" aria-labelledby="path-heading">
+            <header>
+                <h2 id="path-heading">Tu ruta de aprendizaje</h2>
+                <p>De la primera lección al certificado, a tu ritmo.</p>
+            </header>
+            <ol class="landing-steps">
+                <li><span aria-hidden="true">01</span><h3>Estudia las lecciones</h3></li>
+                <li><span aria-hidden="true">02</span><h3>Pon a prueba lo aprendido</h3></li>
+                <li><span aria-hidden="true">03</span><h3>Consigue tu certificado</h3></li>
+            </ol>
+        </section>
+        <section id="proyectos" class="landing-band landing-projects" aria-labelledby="project-heading">
+            <div class="learn-shell landing-section landing-split">
+                <header>
+                    <h2 id="project-heading">De la lección a tu portafolio</h2>
+                    <p>Aplica lo que aprendes en cada módulo y reúne tus mejores trabajos en un portafolio.</p>
+                    <a href="{% url 'courses:course_list' %}" class="landing-text-link">Elige un curso
+                        {% include "components/icon.html" with name="forward" decorative=True icon_class="landing-icon" only %}
+                    </a>
+                </header>
+                <div class="landing-projects__note">
+                    <span aria-hidden="true">{% include project_feature.icon %}</span>
+                    <h3>{{ project_feature.title }}</h3>
+                    <p>{{ project_feature.description }}.</p>
+                </div>
+            </div>
+        </section>
+        <section class="learn-shell landing-section landing-split" aria-labelledby="study-heading">
+            <header><h2 id="study-heading">Así se estudia en Mystic Learn</h2></header>
+            <ul class="landing-features">
+                {% for feature in features %}
+                    <li>
+                        <span aria-hidden="true">{% include feature.icon %}</span>
+                        <div><h3>{{ feature.title }}</h3><p>{{ feature.description }}.</p></div>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+        <section id="nosotros" class="learn-shell landing-section landing-team" aria-labelledby="team-heading">
+            <header>
+                <h2 id="team-heading">Quiénes hacen Mystic Learn</h2>
+                <p>Conoce a quienes desarrollan la plataforma.</p>
+            </header>
+            <ul class="landing-team__members">
+                {% for member in team %}
+                    <li>
+                        <img src="{% static member.photo %}" alt="" width="128" height="128" loading="lazy" />
+                        <div class="landing-team__identity">
+                            <h3>{{ member.name }}</h3>
+                            <p>{{ member.role }}</p>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+        <section id="faq" class="landing-band" aria-labelledby="faq-heading">
+            <div class="learn-shell landing-section landing-split">
+                <header>
+                    <h2 id="faq-heading">Preguntas frecuentes</h2>
+                    <p>Consulta cómo funcionan los cursos, los certificados y los pagos.</p>
+                </header>
+                <div class="landing-questions">
+                    {% for faq in questions %}
+                        <details>
+                            <summary>{{ faq.question }}</summary>
+                            <p>{{ faq.answer }}</p>
+                        </details>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+        <section class="learn-shell landing-section landing-end">
+            <div class="landing-end__inner">
+                <div>
+                    <h2>Tu próximo proyecto empieza aquí</h2>
+                    <p>Elige un curso o retoma lo que ya estás aprendiendo.</p>
+                </div>
+                <div class="learn-actions">
+                    <a href="{% url 'courses:course_list' %}" class="learn-button learn-button--primary">Explorar cursos</a>
+                    <a href="{% url 'custom_auth:login' %}" class="learn-button">Iniciar sesión</a>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer class="learn-footer">
+        <div class="learn-shell">
+            <a href="{% url 'core:index' %}" class="site-nav__brand">
+                <img src="{% static 'assets/logo/logo-page.png' %}" width="669" height="269" alt="Mystic Learn" />
+            </a>
+            <nav aria-label="Navegación del pie de página">
+                <a href="#caracteristicas">Cómo funciona</a>
+                <a href="#nosotros">Equipo</a>
+                <a href="#faq">Preguntas frecuentes</a>
+            </nav>
+            <p>© 2026 Mystic Learn</p>
+        </div>
+    </footer>
+{% endblock content %}

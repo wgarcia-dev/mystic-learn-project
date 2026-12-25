@@ -1,0 +1,12 @@
+{% comment %}
+Uso:
+{% include "components/stat_card.html" with value=total_courses label="Cursos publicados" accent="neon" %}
+accent: neon | cyan | magenta | gold
+{% endcomment %}
+<div class="learn-panel workspace-stat">
+    {% if stat_icon %}
+        <span class="workspace-stat__icon">{% include "components/icon.html" with name=stat_icon decorative=True only %}</span>
+    {% endif %}
+    <span class="workspace-stat__label">{{ label }}</span>
+    <span class="workspace-stat__value"{% if metric %} data-dashboard-metric="{{ metric }}"{% endif %}>{{ value }}</span>
+</div>

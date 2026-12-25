@@ -1,0 +1,5 @@
+Hola {{ name }},
+
+Tu cuenta {{ username }} ha sido desactivada por un administrador de Mystic Learn. Todas tus sesiones activas fueron cerradas.
+
+Motivo: {{ reason }}

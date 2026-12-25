@@ -1,0 +1,54 @@
+{% extends "layouts/base_crud.html" %}
+
+{% load static %}
+
+{% block title_pag %}{% if updating %}Editar{% else %}Nueva{% endif %} lección | Mystic Learn{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon"
+          href="{% static 'courses/assets/images/contents/favicon-content-form.png' %}" />
+{% endblock favicon %}
+{% block crud_eyebrow %}Course builder{% endblock crud_eyebrow %}
+{% block crud_title %}
+    {% if updating %}Editar <span class="text-cyber-400 glow-cyan">{{ model_uri }}</span>{% else %}Nueva lección <span class="text-neon-400 glow-neon">{{ model_uri }}</span>{% endif %}
+{% endblock crud_title %}
+{% block crud_body %}
+    <div class="card-arcade card-arcade-no-hover pixel-corners p-6 sm:p-10">
+        <p class="mb-6 text-xs uppercase tracking-widest text-void-400">
+            Nivel: <span class="text-void-200">{{ module.title }}</span>
+        </p>
+        <form method="post"
+              enctype="multipart/form-data"
+              id="content-form"
+              class="crud-form space-y-6">
+            {% csrf_token %}
+            {% if model_uri == "video" and False %}
+                <div>
+                    <span class="mb-2 block text-xs font-tiny5 uppercase tracking-widest text-neon-400">Fuente del video</span>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button"
+                                data-video-tab="url"
+                                class="rounded border border-cyber-500/40 bg-cyber-500/10 px-4 py-2 text-xs uppercase tracking-widest text-cyber-400 transition hover:bg-cyber-500/20">Enlace externo</button>
+                        <button type="button"
+                                data-video-tab="file"
+                                class="rounded border border-magenta-500/40 bg-magenta-500/10 px-4 py-2 text-xs uppercase tracking-widest text-magenta-400 transition hover:bg-magenta-500/20">{% include "components/icon.html" with name="upload" decorative=True icon_class="inline-block h-4 w-4" only %} Subir archivo MP4/WebM</button>
+                    </div>
+                </div>
+            {% endif %}
+            {% for field in form %}
+                {% if field.is_hidden %}{{ field }}{{ field.errors }}{% else %}
+                    <div data-form-field="{{ field.name }}">
+                        {{ field.errors }}
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.help_text %}<p class="helptext">{{ field.help_text }}</p>{% endif %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+            <div class="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-end">
+                <a href="{{ course.get_manage_url }}"
+                   class="btn-ghost pixel-corners-sm text-sm">Cancelar</a>
+                <button type="submit" class="btn-arcade pixel-corners">Guardar lección</button>
+            </div>
+        </form>
+    </div>
+{% endblock crud_body %}

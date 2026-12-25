@@ -1,0 +1,24 @@
+{
+  "name": "mystic-learn-assets",
+  "version": "1.0.0",
+  "description": "Compilación de estilos y assets de Mystic Learn",
+  "private": true,
+  "scripts": {
+    "dev": "tailwindcss -i ./static/css/input.css -o ./static/css/output.css --watch",
+    "build": "node scripts/sync-vendor.mjs && tailwindcss -i ./static/css/input.css -o ./static/css/output.css --minify"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^11.17.0",
+      "onFail": "download"
+    }
+  },
+  "type": "module",
+  "dependencies": {
+    "@tailwindcss/cli": "^4.3.3",
+    "sortablejs": "1.15.7",
+    "sweetalert2": "^11.26.25",
+    "tailwindcss": "^4.3.3"
+  }
+}

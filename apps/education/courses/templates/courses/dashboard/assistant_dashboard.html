@@ -1,0 +1,22 @@
+{% extends "layouts/base_courses.html" %}
+
+{% block title_pag %}Panel del ayudante | Mystic Learn{% endblock %}
+{% block app_content %}
+    <section class="mx-auto max-w-6xl px-4 py-16">
+        <span class="eyebrow">Ayudante</span>
+        <h1 class="mt-3 font-tiny5 text-4xl text-white">Cursos asignados</h1>
+        <p class="mt-4 text-void-300">Responde dudas y modera la comunidad de los cursos en los que colaboras.</p>
+        <div class="mt-8 grid gap-4 sm:grid-cols-2">
+            {% for course in courses %}
+                <article class="card-arcade p-6">
+                    <h2 class="font-tiny5 text-2xl text-white"><a href="{{ course.get_absolute_url }}"
+   class="hover:text-cyber-300">{{ course.title }}</a></h2>
+                    <p class="mt-2 text-sm text-void-400">Instructor: {{ course.owner.get_full_name|default:course.owner.username }}</p>
+                </article>
+            {% empty %}
+                {% include "components/empty_state.html" with title="Sin cursos asignados" message="Un instructor te asignará los cursos en los que necesita tu ayuda." accent="cyan" %}
+            {% endfor %}
+        </div>
+        {% include "components/pagination.html" with page_obj=course_page page_param="page" %}
+    </section>
+{% endblock %}

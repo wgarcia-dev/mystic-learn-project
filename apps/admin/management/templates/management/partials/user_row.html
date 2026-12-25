@@ -1,0 +1,90 @@
+<article class="admin-user"
+         data-user-row
+         data-user-id="{{ managed_user.pk }}"
+         data-username="{{ managed_user.username }}">
+        <div class="admin-user__identity">
+            <span aria-hidden="true" class="admin-user__mark" data-user-avatar>
+                {% if managed_user.profile.avatar %}
+                    <img src="{{ managed_user.profile.avatar.url }}?v={{ managed_user.profile.updated_at|date:'U' }}" width="36" height="36" loading="lazy" alt="" />
+                {% else %}
+                    {{ managed_user.username|slice:":2"|upper }}
+                {% endif %}
+            </span>
+            <div class="min-w-0">
+            <h4>{{ managed_user.username }}</h4>
+            <p>{{ managed_user.email|default:"Sin correo" }}</p>
+            <span class="admin-user__role">
+                {% if managed_user.is_superuser %}
+                    Superadministrador
+                {% else %}
+                    {{ managed_user.get_role_display }}
+                {% endif %}
+            </span>
+            <div data-role-email-status>
+                {% if managed_user.role_email_status == "sent" %}
+                    <small class="admin-user__notice">Aviso de rol enviado</small>
+                {% elif managed_user.role_email_status == "pending" %}
+                    <small class="admin-user__notice">Aviso de rol pendiente</small>
+                {% elif managed_user.role_email_status == "failed" %}
+                    <small class="admin-user__notice admin-user__notice--failed">No se pudo enviar el aviso de rol</small>
+                {% endif %}
+            </div>
+            </div>
+        </div>
+        <div class="min-w-0" data-user-actions>
+            {% if managed_user.pk == request.user.pk %}
+                <p class="self-center text-xs text-void-400">Tu cuenta</p>
+            {% elif managed_user.is_superuser or managed_user.is_admin_user and not request.user.is_superuser %}
+                <p class="self-center text-xs text-void-400">Cuenta protegida</p>
+            {% else %}
+            <form method="post"
+                  action="{{ managed_user.get_admin_role_url }}"
+                  class="user-role-form min-w-0"
+                  data-user-form>
+                {% csrf_token %}
+                <label class="admin-role-select">
+                    <span class="sr-only">Rol de {{ managed_user.username }}</span>
+                    <select name="new_role"
+                            class="h-8 w-full min-w-0 rounded border border-void-500/40 bg-void-950 px-3 py-1 text-xs text-void-100 focus-visible:ring-2 focus-visible:ring-neon-400">
+                        {% for code, label in managed_user.Role.choices %}
+                            {% if code != "admin" or request.user.is_superuser %}
+                                <option value="{{ code }}"{% if code == managed_user.role %} selected{% endif %}>{{ label }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                    {% include "components/icon.html" with name="down" decorative=True icon_class="admin-role-select__chevron" only %}
+                </label>
+                <button type="submit"
+                        class="btn-ghost pixel-corners-sm h-8 min-h-8 w-full px-3 py-1 text-xs sm:w-auto">Guardar rol</button>
+            </form>
+                <form method="post"
+                      action="{{ managed_user.get_admin_status_url }}"
+                      data-user-form
+                      data-user-status>
+                    {% csrf_token %}
+                    <input type="hidden"
+                           name="active"
+                           value="{% if managed_user.is_active %}false{% else %}true{% endif %}" />
+                    <button type="submit"
+                            class="btn-ghost pixel-corners-sm min-h-8 w-full px-3 py-1 text-xs">
+                        {% if managed_user.is_active %}
+                            Desactivar
+                        {% else %}
+                            Reactivar
+                        {% endif %}
+                    </button>
+                </form>
+                <form method="post"
+                      action="{{ managed_user.get_admin_delete_url }}"
+                      class="user-delete-form min-w-0"
+                      data-user-form
+                      data-delete-user
+                      data-username="{{ managed_user.username }}">
+                    {% csrf_token %}
+                    <input type="hidden" name="confirmation" value="" />
+                    <button type="submit"
+                            class="btn-ghost pixel-corners-sm min-h-8 w-full px-3 py-1 text-xs text-danger-500">Eliminar</button>
+                </form>
+            {% endif %}
+        </div>
+</article>

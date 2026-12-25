@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block body_attributes %} class="learning-workspace"{% endblock body_attributes %}
+{% block interface_styles %}
+    <link rel="stylesheet" href="{% static 'css/workspace-ui.css' %}?v=campus" />
+{% endblock interface_styles %}
+
+{% block scripts %}
+    <script defer src="{% static 'vendor/sweetalert2/sweetalert2.all.min.js' %}"></script>
+    <script defer src="{% static 'js/alert-queue.js' %}"></script>
+    <script defer src="{% static 'js/sweetalert-config.js' %}"></script>
+    <script defer src="{% static 'js/ajax-utils.js' %}"></script>
+    <script defer src="{% static 'js/navbar.js' %}"></script>
+{% endblock scripts %}
+{% block content %}
+    <div class="workspace-shell">
+        {% include "includes/navbar.html" %}
+        <div class="campus-workspace">
+            <main id="main-content" tabindex="-1" class="relative z-10 flex-1">
+                {% include "includes/messages.html" %}
+                {% block app_content %}
+                {% endblock app_content %}
+            </main>
+        </div>
+        {% include "includes/footer.html" %}
+    </div>
+{% endblock content %}

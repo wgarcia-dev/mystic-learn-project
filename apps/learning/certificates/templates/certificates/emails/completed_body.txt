@@ -1,0 +1,13 @@
+Certificado de finalización de curso
+
+Hola {{ student_name }},
+
+¡Felicidades! Has completado exitosamente el curso "{{ course_title }}".
+
+Tu certificado digital está listo para ser descargado en la sección de trofeos de tu perfil.
+
+Para verificar la autenticidad de este certificado, escanea el código QR que incluye el documento o visita:
+{{ verify_url }}
+
+Atentamente,
+El equipo de Mystic Learn

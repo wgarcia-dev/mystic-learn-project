@@ -1,0 +1,25 @@
+<section class="mt-12" aria-labelledby="lesson-comments-title">
+    <h2 id="lesson-comments-title"
+        class="font-tiny5 text-2xl text-white">Preguntas de esta lección</h2>
+    <p class="mt-2 text-sm text-void-300">Comparte dudas y respuestas sobre este contenido. La valoración general permanece en el curso.</p>
+    <div id="reviews-list"
+         class="mt-6 space-y-4"
+         aria-live="polite"
+         tabindex="-1">
+        {% for review in reviews %}
+            {% include "reviews/partials/comment_node.html" with comment=review depth=0 %}
+        {% empty %}<p id="reviews-empty"
+   class="text-void-300">Todavía no hay preguntas en esta lección.</p>{% endfor %}
+    </div>
+    {% include "components/pagination.html" with page_obj=review_page page_param="reviews_page" %}
+    <form action="{{ course.get_reviews_create_url }}"
+          method="post"
+          data-comment-form
+          class="crud-form mt-6">
+        {% csrf_token %}
+        <input type="hidden" name="lesson_id" value="{{ lesson.pk }}" />
+        <label for="lesson-comment">Tu comentario</label>
+        <textarea id="lesson-comment" name="comment" rows="3" maxlength="2000" required></textarea>
+        <button type="submit" class="btn-arcade mt-3">Publicar comentario</button>
+    </form>
+</section>

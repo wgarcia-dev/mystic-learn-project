@@ -1,0 +1,59 @@
+<div class="upload-dropzone{% if variant %}
+                upload-dropzone--{{ variant }}{% endif %}"
+     data-image-upload>
+    {% if preview_image %}
+        <div class="upload-dropzone__stored" aria-label="Imagen almacenada">
+            <div class="upload-dropzone__stored-heading">
+                <span data-image-preview-label>Imagen guardada</span>
+            </div>
+            <div class="upload-dropzone__preview"
+                 data-image-preview
+                 aria-live="polite">
+                <img src="{{ preview_image }}"
+                     alt="{{ alt_text|default:field.label }}"
+                     data-existing-image />
+            </div>
+        </div>
+    {% else %}
+        <div class="upload-dropzone__preview upload-dropzone__preview--empty"
+             data-image-preview
+             aria-live="polite"></div>
+    {% endif %}
+    <div class="upload-dropzone__control">
+        <label for="{{ field.id_for_label }}" class="upload-dropzone__label">
+            {% include "components/icon.html" with name="upload" decorative=True icon_class="h-7 w-7" only %}
+            <span class="upload-dropzone__title">{{ label|default:field.label }}</span>
+            <span class="upload-dropzone__selection"
+                  data-image-selection
+                  aria-live="polite"></span>
+            <span class="upload-dropzone__instructions">{{ instructions|default:"Arrastra una imagen aquí o selecciónala desde tu equipo." }}</span>
+        </label>
+        {{ field }}
+    </div>
+    <div class="upload-dropzone__actions">
+        <button type="button"
+                class="btn-ghost px-4 py-2 text-ui-caption"
+                data-image-detail
+                {% if not preview_image %}hidden{% endif %}>Ampliar imagen</button>
+        <button type="button"
+                class="btn-ghost px-4 py-2 text-ui-caption"
+                data-image-reset
+                hidden>Restaurar imagen</button>
+    </div>
+    <p id="{{ field.id_for_label }}_client_error"
+       class="upload-dropzone__error"
+       data-image-error
+       role="alert"
+       hidden></p>
+    {% if field.help_text %}<p id="{{ field.id_for_label }}_helptext"
+   class="upload-dropzone__help">{{ field.help_text }}</p>{% endif %}
+    <ul id="{{ field.id_for_label }}_error"
+        class="upload-dropzone__error"
+        role="alert"
+        {% if not field.errors %}
+            hidden{% endif %}>
+        {% if field.errors %}
+            {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+        {% endif %}
+    </ul>
+</div>

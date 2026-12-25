@@ -1,0 +1,56 @@
+{% extends "layouts/base_courses.html" %}
+
+{% block title_pag %}{{ invoice.number }} | Mystic Learn{% endblock title_pag %}
+{% block app_content %}
+    <section class="workspace-document px-4 py-12">
+        <div class="mx-auto mb-6 max-w-3xl">
+            <a href="{% url 'billing:invoice_list' %}" class="btn-ghost">Volver a comprobantes</a>
+        </div>
+        <article class="card-arcade pixel-corners mx-auto max-w-3xl overflow-hidden rounded-md border border-cyber-500/40 bg-void-900 shadow-[0_0_35px_rgba(34,211,238,0.08)]">
+            <header class="flex flex-wrap items-start justify-between gap-4 border-b border-void-500/40 p-6 sm:p-8">
+                <div>
+                    <p class="font-tiny5 text-ui-caption uppercase tracking-[0.3em] text-cyber-400">Comprobante interno</p>
+                    <h1 class="mt-2 font-mono text-2xl text-neon-400">{{ invoice.number }}</h1>
+                </div>
+                <p class="font-mono text-xl text-gold-400">{{ invoice.currency }} {{ invoice.total }}</p>
+            </header>
+            <dl class="grid gap-6 p-6 sm:grid-cols-2 sm:p-8">
+                <div>
+                    <dt class="text-ui-caption uppercase tracking-widest text-void-300">Comprador</dt>
+                    <dd class="mt-1">
+                        {{ invoice.buyer_name }}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-ui-caption uppercase tracking-widest text-void-300">Correo</dt>
+                    <dd class="mt-1 break-all">
+                        {{ invoice.buyer_email }}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-ui-caption uppercase tracking-widest text-void-300">Curso</dt>
+                    <dd class="mt-1">
+                        {{ invoice.course_title }}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-ui-caption uppercase tracking-widest text-void-300">Emisión</dt>
+                    <dd class="mt-1">
+                        {{ invoice.created_at|date:"d/m/Y H:i" }}
+                    </dd>
+                </div>
+            </dl>
+            <footer class="border-t border-void-500/40 p-6 sm:p-8">
+                {% if invoice.pdf and invoice.generation_status == "generated" %}
+                    <a href="{{ invoice.get_download_url }}"
+                       class="btn-arcade inline-flex min-h-11 items-center gap-2">Descargar PDF</a>
+                {% else %}
+                    <p class="rounded border border-gold-500/40 bg-gold-500/10 p-4 text-sm text-gold-300">
+                        El PDF está {{ invoice.get_generation_status_display|lower }}. El pago permanece confirmado.
+                    </p>
+                {% endif %}
+                <p class="mt-5 text-ui-caption text-void-300">Comprobante comercial interno. No constituye factura electrónica SRI.</p>
+            </footer>
+        </article>
+    </section>
+{% endblock app_content %}

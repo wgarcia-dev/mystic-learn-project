@@ -1,0 +1,34 @@
+<div data-panel-content data-result-count="{{ course_page.paginator.count }}">
+    <p class="admin-result-summary">{{ course_page.paginator.count }} curso{{ course_page.paginator.count|pluralize }}</p>
+    <div id="admin-course-list" class="space-y-3">
+        {% for course in course_page %}
+            <article class="admin-course-row">
+                <div>
+                    <h3 class="font-bold text-white" data-course-title>{{ course.title }}</h3>
+                    <p class="text-sm text-void-300">{{ course.owner.get_full_name|default:course.owner.username }}</p>
+                    <p class="mt-2 text-xs text-void-400">{{ course.categories.count }} categorías · {{ course.assistants.count }} ayudantes</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2" data-course-status>
+                    <a href="{{ course.get_manage_url }}" class="learn-button learn-button--primary"
+                       aria-label="Gestionar contenido de {{ course.title }}">Gestionar contenido</a>
+                    <a href="{{ course.get_absolute_url }}" class="learn-button"
+                       aria-label="Ver curso {{ course.title }}">Ver curso</a>
+                    {% include "courses/partials/course_status_form.html" %}
+                    <a href="{{ course.get_update_url }}?next={{ request.path|urlencode }}"
+                       class="btn-ghost text-xs" aria-label="Editar {{ course.title }}">
+                        {% include "components/icon.html" with name="edit" decorative=True icon_class="h-4 w-4" only %}
+                    </a>
+                    <form method="post" action="{{ course.get_admin_delete_url }}" data-course-delete-form>
+                        {% csrf_token %}
+                        <button type="submit" class="btn-ghost text-danger-400" aria-label="Eliminar {{ course.title }}">
+                            {% include "components/icon.html" with name="error" decorative=True icon_class="h-4 w-4" only %}
+                        </button>
+                    </form>
+                </div>
+            </article>
+        {% empty %}
+            <p class="admin-empty">{% if course_search %}Ningún curso coincide con la búsqueda.{% else %}No hay cursos registrados.{% endif %}</p>
+        {% endfor %}
+    </div>
+    {% include "components/pagination.html" with page_obj=course_page page_param="course_page" query_keys="course_q" page_anchor="#admin-courses-panel" %}
+</div>

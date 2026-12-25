@@ -1,0 +1,60 @@
+{% extends "layouts/base_courses.html" %}
+
+{% load static %}
+
+{% block title_pag %}Certificado: {{ certificate.course_title }} | Mystic Learn{% endblock title_pag %}
+{% block styles %}
+    <link rel="icon"
+          href="{% static 'certificates/assets/images/favicon-certification-detail.png' %}" />
+{% endblock styles %}
+{% block app_content %}
+    <section class="workspace-document">
+        <div class="absolute inset-0 grid-bg"></div>
+        <div class="absolute -top-20 right-1/4 h-96 w-96 rounded-full bg-gold-500/10 blur-3xl"></div>
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <a href="{% url 'certificates:certificate_list' %}"
+               class="inline-flex items-center gap-2 text-xs font-tiny5 uppercase tracking-widest text-void-400 transition hover:text-neon-400">
+                <span>{% include "components/icon.html" with name="back" decorative=True icon_class="inline-block h-4 w-4" only %}</span> Volver a certificados
+            </a>
+            <div class="academy-certificate mt-8 holobg pixel-corners overflow-hidden">
+                <div class="border border-magenta-400/40 bg-void-950/80 pixel-corners">
+                    <div class="flex items-center justify-between border-b border-magenta-500/30 bg-void-900/60 px-5 py-3">
+                        <span class="font-tiny5 text-ui-caption uppercase tracking-[0.3em] text-magenta-400">Mystic Learn</span>
+                        <span class="text-ui-caption uppercase tracking-[0.3em] text-void-400">Certificado digital</span>
+                    </div>
+                    <div class="p-6 sm:p-10 grid gap-8 md:grid-cols-[1.2fr_0.8fr] items-center">
+                        <div>
+                            <p class="font-tiny5 text-xs uppercase tracking-[0.4em] text-neon-400 glow-neon">{% include "components/icon.html" with name="star" decorative=True icon_class="inline-block h-4 w-4" only %} Curso completado</p>
+                            <h1 class="mt-4 font-tiny5 text-4xl sm:text-5xl uppercase tracking-wide text-white holo-text">{{ certificate.course_title }}</h1>
+                            <p class="mt-6 text-xs uppercase tracking-widest text-void-400">se otorga a</p>
+                            <p class="mt-1 font-tiny5 text-2xl uppercase tracking-widest text-white">{{ certificate.student_name }}</p>
+                            <div class="mt-8 inline-grid grid-cols-2 gap-px overflow-hidden border border-void-500/40 bg-void-500/40 text-center">
+                                <div class="bg-void-900 px-4 py-3">
+                                    <p class="text-ui-caption uppercase tracking-widest text-void-500">Emitido</p>
+                                    <p class="mt-1 font-tiny5 text-sm text-cyber-400">{{ certificate.issued_at|date:"d/m/Y" }}</p>
+                                </div>
+                                <div class="bg-void-900 px-4 py-3">
+                                    <p class="text-ui-caption uppercase tracking-widest text-void-500">Código</p>
+                                    <p class="mt-1 font-mono text-xs text-gold-400">{{ certificate.code }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mx-auto text-center">
+                            <div class="inline-block bg-white p-3 pixel-corners-sm">
+                                <img src="{{ qr_data }}"
+                                     alt="QR de verificación del certificado"
+                                     class="h-36 w-36 pixel-corners-sm" />
+                            </div>
+                            <p class="mt-3 text-ui-caption uppercase tracking-[0.3em] text-void-400">Escanea para verificar autenticidad</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-magenta-500/30 bg-void-900/60 px-6 py-4">
+                        <span class="font-tiny5 text-ui-caption uppercase tracking-widest text-void-400">Certificado de finalización</span>
+                        <a href="{{ certificate.get_download_url }}"
+                           class="btn-arcade pixel-corners-sm text-xs w-full sm:w-auto justify-center">{% include "components/icon.html" with name="down" decorative=True icon_class="inline-block h-4 w-4" only %} Descargar PDF</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock app_content %}

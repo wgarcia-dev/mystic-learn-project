@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title_pag %}Verifica tu correo | Mystic Learn{% endblock title_pag %}
+{% block body_attributes %} class="learning-auth"{% endblock body_attributes %}
+{% block scripts %}<script defer src="{% static 'js/alert-queue.js' %}"></script>{% endblock scripts %}
+{% block content %}
+    <main id="main-content" tabindex="-1" class="campus-auth campus-auth--provider">
+        <div class="campus-auth__sheet">
+            <a href="{% url 'core:index' %}" class="campus-auth__brand">
+                <img src="{% static 'assets/logo/logo-page.png' %}" width="669" height="269" alt="Mystic Learn" />
+            </a>
+            <article class="campus-provider">
+                {% include "includes/messages.html" %}
+                <h1>Verifica tu correo</h1>
+                <p>Abre el enlace de verificación que te enviamos para activar tu cuenta.</p>
+                <form method="post" action="{% url 'custom_auth:resend_verification' %}" class="auth-form campus-auth__form">
+                    {% csrf_token %}
+                    <label for="resend-email" class="auth-label">Correo electrónico</label>
+                    <input id="resend-email" type="email" name="email" required autocomplete="email" />
+                    <button type="submit" class="learn-button">Reenviar enlace</button>
+                </form>
+                <div class="learn-actions">
+                    <a href="{% url 'custom_auth:login' %}" class="learn-button learn-button--primary">Iniciar sesión</a>
+                    <a href="{% url 'core:index' %}" class="learn-button">Inicio</a>
+                </div>
+            </article>
+        </div>
+    </main>
+{% endblock content %}

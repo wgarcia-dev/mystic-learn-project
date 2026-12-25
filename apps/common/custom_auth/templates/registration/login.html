@@ -1,0 +1,55 @@
+{% extends "layouts/base_auth.html" %}
+
+{% load static %}
+
+{% block title_pag %}Iniciar sesión | Mystic Learn{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon"
+          href="{% static 'custom_auth/assets/images/registration/favicon-auth.png' %}" />
+{% endblock favicon %}
+{% block scripts %}
+    <script defer src="{% static 'js/alert-queue.js' %}"></script>
+{% endblock scripts %}
+{% block auth_title %}
+    {% include "includes/messages.html" %}
+    <h1 class="font-tiny5 text-3xl uppercase tracking-wide text-void-900">Iniciar sesión</h1>
+    <p class="mt-3 text-sm leading-6 text-void-700">Accede a tus cursos y retoma tu progreso.</p>
+{% endblock auth_title %}
+{% block auth_form %}
+    <form method="post" class="auth-form space-y-5">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}" />
+        {% if form.non_field_errors %}
+            <div role="alert" class="auth-error rounded-md border border-danger-500/40 bg-danger-500/5 px-4 py-3">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <div>
+            <label for="{{ form.username.id_for_label }}" class="auth-label">Usuario</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}
+                <div class="auth-error">{{ error }}</div>
+            {% endfor %}
+        </div>
+        <div>
+            <div class="auth-field-heading">
+                <label for="{{ form.password.id_for_label }}" class="auth-label">Contraseña</label>
+                <a href="{% url 'custom_auth:password_reset' %}" class="campus-auth__footer-link">¿Olvidaste tu contraseña?</a>
+            </div>
+            {{ form.password }}
+            {% for error in form.password.errors %}
+                <div class="auth-error">{{ error }}</div>
+            {% endfor %}
+        </div>
+        <button type="submit" class="btn-arcade pixel-corners w-full">Iniciar sesión</button>
+    </form>
+{% endblock auth_form %}
+{% block auth_footer %}
+    <p class="text-center text-sm text-void-700">
+        ¿Aún no tienes cuenta?
+        <a href="{% url 'custom_auth:signup' %}"
+           class="font-semibold text-light-neon hover:text-neon-700 transition">Regístrate aquí</a>
+    </p>
+{% endblock auth_footer %}

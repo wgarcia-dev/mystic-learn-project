@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="es"><body style="margin:0;padding:28px 14px;background:#edf1ef;color:#182d2b;font:16px/1.6 Arial,sans-serif">
+<table role="presentation" align="center" width="100%" style="max-width:570px;background:#ffffff;border:1px solid #becfc8;border-radius:12px" cellpadding="0" cellspacing="0">
+<tr><td style="padding:18px 28px;background:#17362e;color:#cef888;font-size:20px;font-weight:bold">Mystic Learn</td></tr>
+<tr><td style="padding:24px 28px"><h1 style="font-size:24px;line-height:1.2">{% block heading %}{% endblock %}</h1>
+<p>Hola, {{ user.get_full_name|default:user.username }}.</p>{% block introduction %}{% endblock %}
+<p style="margin:24px 0"><a href="{% block destination %}{% endblock %}" style="display:inline-block;padding:12px 20px;background:#215849;border-radius:6px;color:#fff;text-decoration:none;font-weight:bold">{% block action %}{% endblock %}</a></p>
+{% block fallback %}{% endblock %}<p style="color:#53625e">Si no solicitaste este mensaje, puedes ignorarlo.</p></td></tr></table></body></html>

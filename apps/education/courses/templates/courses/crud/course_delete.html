@@ -1,0 +1,29 @@
+{% extends "layouts/base_crud.html" %}
+
+{% load static %}
+
+{% block title_pag %}Eliminar {{ course.title }} | Mystic Learn{% endblock title_pag %}
+{% block favicon %}
+    <link rel="icon"
+          href="{% static 'courses/assets/images/crud/favicon-delete-course.webp' %}" />
+{% endblock favicon %}
+{% block crud_eyebrow %}Delete cartridge{% endblock crud_eyebrow %}
+{% block crud_title %}Eliminar <span class="text-danger-500">curso</span>{% endblock crud_title %}
+{% block crud_body %}
+    <div class="card-arcade pixel-corners p-6 sm:p-10 text-center">
+        <div class="mx-auto flex h-16 w-16 items-center justify-center border border-danger-600/50 bg-danger-600/10 font-tiny5 text-3xl text-danger-500">!</div>
+        <h2 class="mt-6 font-tiny5 text-xl uppercase tracking-wide text-white">¿Seguro que quieres borrar el cartucho?</h2>
+        <p class="mt-3 text-base leading-7 text-void-300">
+            Estás a punto de eliminar permanentemente
+            <span class="font-tiny5 text-magenta-400 glow-magenta">'{{ course.title }}'</span>.
+            Se perderán todos sus módulos, lecciones, inscripciones y trofeos.
+        </p>
+        <form method="post"
+              class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
+            {% csrf_token %}
+            <a href="{{ course.get_absolute_url }}"
+               class="btn-ghost pixel-corners-sm text-xs">Cancelar / volver</a>
+            <button type="submit" class="btn-danger pixel-corners">Sí, eliminar curso</button>
+        </form>
+    </div>
+{% endblock crud_body %}
